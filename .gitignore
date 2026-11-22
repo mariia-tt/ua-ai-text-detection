@@ -17,3 +17,10 @@ project_for_run.zip
 
 # intermediate generation working files (final data is in data/final/)
 data/batches/
+
+# API keys and local generation outputs (scripts/mamay)
+.env
+scripts/mamay/out/
+scripts/mamay/backup_*/
+scripts/mamay/pool_a.jsonl
+scripts/mamay/pool_b.jsonl
