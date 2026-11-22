@@ -1,0 +1,19 @@
+# environment / OS
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# checkpoints (~1.4 GB), can be re-trained
+models/
+*.pt
+*.safetensors
+
+# cloned source corpora (ner-uk, brown-uk, court dumps), ~350 MB
+data/sources/
+
+# one-off bundle for a teammate
+project_for_run.zip
+
+# intermediate generation working files (final data is in data/final/)
+data/batches/

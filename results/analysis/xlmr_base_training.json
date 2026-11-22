@@ -1,0 +1,46 @@
+{
+ "name": "xlmr_base",
+ "model": "FacebookAI/xlm-roberta-base",
+ "args": {
+  "epochs": 4,
+  "bs": 4,
+  "accum": 4,
+  "grad_ckpt": true,
+  "train_emb": false,
+  "lr": 2e-05,
+  "max_len": 512,
+  "seed": 42
+ },
+ "epochs": [
+  {
+   "epoch": 1,
+   "train_loss": 0.7400168029798402,
+   "val_loss": 0.6887867550055186,
+   "val_auroc": 0.752890625,
+   "val_macro_f1@0.5": 0.25,
+   "epoch_train_sec": 401.9,
+   "epoch_total_sec": 425.2
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.5600361428740952,
+   "val_loss": 0.4783025508125623,
+   "val_auroc": 0.859765625,
+   "val_macro_f1@0.5": 0.8212423655593624,
+   "epoch_train_sec": 414.9,
+   "epoch_total_sec": 437.5
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.31068833308915295,
+   "val_loss": 0.6333879445989926,
+   "val_auroc": 0.896015625,
+   "val_macro_f1@0.5": 0.7709443888358667,
+   "epoch_train_sec": 416.7,
+   "epoch_total_sec": 439.4
+  }
+ ],
+ "best_epoch": 3,
+ "note": "stopped by 5 GB memory cap during epoch 4; scored with best checkpoint among completed epochs 1-3 (selected on val AUROC). Embeddings frozen.",
+ "inference_sec": 161.1
+}

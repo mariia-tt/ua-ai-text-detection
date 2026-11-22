@@ -1,0 +1,44 @@
+# Детекція AI-текстів українською
+
+Курсовий проєкт, «Обробка природної мови», УКУ.
+
+Датасет: 1200 українських текстів у 4 доменах (новини, художня проза, Вікіпедія, судові рішення). До кожного з 400 людських текстів додано дві AI-версії від Claude Sonnet: zero-shot і few-shot. На датасеті порівняно 12 детекторів.
+
+📄 **Результати і висновки: [REPORT.md](REPORT.md)**
+
+## Структура
+
+| Шлях | Що там |
+|---|---|
+| `data/final/dataset.jsonl`, `.csv` | основний датасет (поле `pair_id` пов'язує людський текст з його AI-версіями) |
+| `data/final/detection/` | фіксоване розбиття train / val / test і додаткові людські тексти |
+| `data/final/pool_A_examples.jsonl` | людські тексти, які йшли у few-shot промпти (не для train / test) |
+| `data/raw/`, `data/splits/`, `data/topics/`, `data/prompts/`, `data/generated/` | проміжні етапи побудови датасету |
+| `data/judge/` | сліпі батчі для LLM-judge і відповіді суддів |
+| `scripts/` | збір даних, генерація, розбиття, метрики |
+| `scripts/detectors/` | усі детектори |
+| `scripts/quality/` | метрики якості і стилю (блок D) |
+| `results/metrics/` | метрики кожного детектора (JSON) |
+| `results/summary_all.csv`, `results/report_tables.md` | зведені таблиці |
+| `results/preds/` | передбачення детекторів |
+| `results/quality/` | метрики якості і схожості на людський текст |
+| `results/analysis/` | важливість ознак, логи тренування |
+| `INSTRUCTIONS_RUN.md` | як запустити важкі моделі на GPU (Colab) |
+
+## Запуск
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -I scripts/detectors/tfidf_char_lr.py
+.venv/bin/python -I scripts/run_limited.py --cap-gb 5   # важкі моделі по черзі, з лімітом пам'яті
+.venv/bin/python -I scripts/make_report_tables.py
+```
+
+## Ліцензії даних
+
+- NER-UK і BRUK: [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/), автор lang-uk.
+- Українська Вікіпедія: CC BY-SA.
+- Судові рішення: відкриті дані ЄДРСР, знеособлені.
+- Brown-UK: ліцензію треба уточнити.
+
+Похідні дані поширюються лише для некомерційного використання, з посиланням на джерела.

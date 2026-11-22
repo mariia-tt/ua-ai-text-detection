@@ -1,0 +1,30 @@
+{"jid": "j180", "label": "human", "confidence": 85, "features": ["енциклопедична стаття з незначними граматичними огріхами", "конкретні історичні деталі"], "judge": "claude-sonnet"}
+{"jid": "j181", "label": "human", "confidence": 90, "features": ["друкарські помилки у судовому тексті", "канцелярська недбалість, незграбна пунктуація"], "judge": "claude-sonnet"}
+{"jid": "j182", "label": "ai", "confidence": 75, "features": ["гладкий стандартний новинний виклад", "збалансоване 'з одного боку/з іншого' без конкретики"], "judge": "claude-sonnet"}
+{"jid": "j183", "label": "ai", "confidence": 65, "features": ["узагальнений енциклопедичний виклад", "рівний нейтральний тон без деталей"], "judge": "claude-sonnet"}
+{"jid": "j184", "label": "ai", "confidence": 70, "features": ["літературні кліше ('Бо так співає')", "акуратна драматургія і симетричний фінал"], "judge": "claude-sonnet"}
+{"jid": "j185", "label": "ai", "confidence": 60, "features": ["надмірно впорядкована структура з усіма реквізитами", "рівний стиль без шумів"], "judge": "claude-sonnet"}
+{"jid": "j186", "label": "human", "confidence": 88, "features": ["помилки та описки в тексті", "специфічні деталі тендеру, різкий стиль новини"], "judge": "claude-sonnet"}
+{"jid": "j187", "label": "ai", "confidence": 75, "features": ["підручниковий узагальнений виклад", "чітка структура з прикладами"], "judge": "claude-sonnet"}
+{"jid": "j188", "label": "human", "confidence": 88, "features": ["орфографічні помилки та неузгодження", "деталізований перелік адрес і площ"], "judge": "claude-sonnet"}
+{"jid": "j189", "label": "ai", "confidence": 75, "features": ["надто чистий канцелярит", "типова повна перерахована структура доказів"], "judge": "claude-sonnet"}
+{"jid": "j190", "label": "human", "confidence": 90, "features": ["апострофи-бектики, канцелярські огріхи", "довгі громіздкі речення з плутаниною прізвищ"], "judge": "claude-sonnet"}
+{"jid": "j191", "label": "ai", "confidence": 78, "features": ["правильна, але шаблонна журналістика", "узагальнені вигадливо-акуратні деталі"], "judge": "claude-sonnet"}
+{"jid": "j192", "label": "ai", "confidence": 75, "features": ["гладкий шаблонний репортаж", "загальні цитати без конкретних імен"], "judge": "claude-sonnet"}
+{"jid": "j193", "label": "ai", "confidence": 65, "features": ["відшліфована художня проза з кліше", "передбачувана композиція та деталі"], "judge": "claude-sonnet"}
+{"jid": "j194", "label": "ai", "confidence": 70, "features": ["типова поліцейська хроніка без імен", "рівна структура"], "judge": "claude-sonnet"}
+{"jid": "j195", "label": "ai", "confidence": 58, "features": ["акуратний шаблон позовної частини", "відсутність характерних огріхів"], "judge": "claude-sonnet"}
+{"jid": "j196", "label": "human", "confidence": 85, "features": ["конкретні вулиці та імена", "жива цитата, нерівності стилю"], "judge": "claude-sonnet"}
+{"jid": "j197", "label": "human", "confidence": 62, "features": ["бектик у слові 'зобов`язань'", "типовий обрубаний фінал рішення"], "judge": "claude-sonnet"}
+{"jid": "j198", "label": "ai", "confidence": 75, "features": ["узагальнений довідковий виклад", "рівномірний перелік застосувань"], "judge": "claude-sonnet"}
+{"jid": "j199", "label": "ai", "confidence": 70, "features": ["гладка прозa з кліше ('серце стукало швидше')", "обірваний сюжет без особливостей"], "judge": "claude-sonnet"}
+{"jid": "j200", "label": "human", "confidence": 85, "features": ["реальні номери договорів, незграбності ('в новий кредитор')", "уривчастість"], "judge": "claude-sonnet"}
+{"jid": "j201", "label": "human", "confidence": 90, "features": ["розмовна цитата, деталі події", "канцелярські неточності"], "judge": "claude-sonnet"}
+{"jid": "j202", "label": "ai", "confidence": 65, "features": ["логічно струнка структура", "повний акуратний виклад аргументів"], "judge": "claude-sonnet"}
+{"jid": "j203", "label": "ai", "confidence": 75, "features": ["стислий шаблонний виклад", "чисте мовлення без помилок"], "judge": "claude-sonnet"}
+{"jid": "j204", "label": "human", "confidence": 88, "features": ["вікі-стиль з локальними деталями та цифрами", "нерівності, 'коло' замість 'біля'"], "judge": "claude-sonnet"}
+{"jid": "j205", "label": "ai", "confidence": 80, "features": ["узагальнений енциклопедичний стиль", "рівне перерахування, 'нині... в останні роки'"], "judge": "claude-sonnet"}
+{"jid": "j206", "label": "ai", "confidence": 85, "features": ["розмиті загальні фрази без дат", "типові формулювання 'відзначали критики'"], "judge": "claude-sonnet"}
+{"jid": "j207", "label": "ai", "confidence": 78, "features": ["упорядкований новинний виклад з порівнянням цін", "зручні вигадані деталі конфлікту інтересів"], "judge": "claude-sonnet"}
+{"jid": "j208", "label": "ai", "confidence": 78, "features": ["гладка біографія з розмитими фактами", "шаблонні висновкові фрази"], "judge": "claude-sonnet"}
+{"jid": "j209", "label": "human", "confidence": 85, "features": ["компілятивний текст із цитатами Ґете", "перекладні/російськомовні кальки"], "judge": "claude-sonnet"}

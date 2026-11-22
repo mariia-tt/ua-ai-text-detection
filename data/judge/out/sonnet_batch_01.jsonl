@@ -1,0 +1,30 @@
+{"jid": "j030", "label": "ai", "confidence": 72, "features": ["гладка образність, симетричні повтори", "завершальна емоційна кінцівка"], "judge": "claude-sonnet"}
+{"jid": "j031", "label": "ai", "confidence": 78, "features": ["ідеально структуроване рішення", "відсутня анонімізація, штампи без шорсткості"], "judge": "claude-sonnet"}
+{"jid": "j032", "label": "human", "confidence": 95, "features": ["вікі-стиль з помилками та уривчастістю", "нерівна композиція, русизми"], "judge": "claude-sonnet"}
+{"jid": "j033", "label": "ai", "confidence": 80, "features": ["надто охайні цифри й структура", "шаблонна новинна подача"], "judge": "claude-sonnet"}
+{"jid": "j034", "label": "ai", "confidence": 68, "features": ["надто гладка й повна мотивація", "стандартні формули без недоліків"], "judge": "claude-sonnet"}
+{"jid": "j035", "label": "human", "confidence": 92, "features": ["орфографічні помилки", "нерівний вікі-текст"], "judge": "claude-sonnet"}
+{"jid": "j036", "label": "human", "confidence": 92, "features": ["вікі-деталі, непослідовне форматування", "уривчаста структура"], "judge": "claude-sonnet"}
+{"jid": "j037", "label": "ai", "confidence": 75, "features": ["типова літературна образність", "потроєння, афористична кінцівка"], "judge": "claude-sonnet"}
+{"jid": "j038", "label": "ai", "confidence": 82, "features": ["узагальнений енциклопедичний тон", "рівномірна структура без конкретики"], "judge": "claude-sonnet"}
+{"jid": "j039", "label": "human", "confidence": 95, "features": ["канцелярські огріхи та помилки", "анонімізовані плейсхолдери"], "judge": "claude-sonnet"}
+{"jid": "j040", "label": "human", "confidence": 85, "features": ["самобутні метафори", "незвична лексика, живий стиль"], "judge": "claude-sonnet"}
+{"jid": "j041", "label": "ai", "confidence": 80, "features": ["акуратна новинна схема з цитатами", "правдоподібні, але узагальнені деталі"], "judge": "claude-sonnet"}
+{"jid": "j042", "label": "human", "confidence": 90, "features": ["розмовні неточності й лат. I", "неідеальний синтаксис, ритм"], "judge": "claude-sonnet"}
+{"jid": "j043", "label": "human", "confidence": 68, "features": ["реальні реквізити справи, а.с.", "стилістичні огріхи, коми"], "judge": "claude-sonnet"}
+{"jid": "j044", "label": "ai", "confidence": 85, "features": ["гладка енциклопедична проза", "узагальнені формулювання"], "judge": "claude-sonnet"}
+{"jid": "j045", "label": "ai", "confidence": 80, "features": ["стилізована образність", "рівний ритм, гарна кінцівка"], "judge": "claude-sonnet"}
+{"jid": "j046", "label": "ai", "confidence": 85, "features": ["загальна енциклопедична структура", "фактичні узагальнення"], "judge": "claude-sonnet"}
+{"jid": "j047", "label": "ai", "confidence": 88, "features": ["ідеально структурований огляд", "нейтральні кліше"], "judge": "claude-sonnet"}
+{"jid": "j048", "label": "ai", "confidence": 70, "features": ["чітка навчальна структура", "рівномірний виклад"], "judge": "claude-sonnet"}
+{"jid": "j049", "label": "ai", "confidence": 75, "features": ["типова новинна схема", "узагальнені твердження експертів"], "judge": "claude-sonnet"}
+{"jid": "j050", "label": "human", "confidence": 85, "features": ["перекладна лексика й нерівності", "жива оповідь, окличні речення"], "judge": "claude-sonnet"}
+{"jid": "j051", "label": "ai", "confidence": 75, "features": ["пересічний сюжет з вовкулакою", "рівний тон, діалог зі штампами"], "judge": "claude-sonnet"}
+{"jid": "j052", "label": "ai", "confidence": 85, "features": ["рівномірні абзаци", "узагальнена хронологія без деталей"], "judge": "claude-sonnet"}
+{"jid": "j053", "label": "human", "confidence": 90, "features": ["вікі-стиль, точні числа", "нерівні конструкції"], "judge": "claude-sonnet"}
+{"jid": "j054", "label": "human", "confidence": 90, "features": ["самобутній голос", "специфічні образи й відступи"], "judge": "claude-sonnet"}
+{"jid": "j055", "label": "human", "confidence": 92, "features": ["дитячий голос, живі деталі", "розмовні вставки"], "judge": "claude-sonnet"}
+{"jid": "j056", "label": "human", "confidence": 95, "features": ["реальний судовий шаблон", "помилки й реквізити"], "judge": "claude-sonnet"}
+{"jid": "j057", "label": "human", "confidence": 90, "features": ["емоційна вигадана лексика", "нерівний ритм"], "judge": "claude-sonnet"}
+{"jid": "j058", "label": "human", "confidence": 95, "features": ["канцелярські огріхи", "пробіли перед комами"], "judge": "claude-sonnet"}
+{"jid": "j059", "label": "ai", "confidence": 85, "features": ["згладжений мистецтвознавчий опис", "розмиті узагальнення"], "judge": "claude-sonnet"}

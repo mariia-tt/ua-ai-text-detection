@@ -1,0 +1,30 @@
+{"jid": "j000", "label": "ai", "confidence": 70, "features": ["Надмірно гладкі метафори", "Літературний штамп-фінал"], "judge": "claude-sonnet"}
+{"jid": "j001", "label": "human", "confidence": 50, "features": ["Шаблон новини з реальними деталями", "Суха подача"], "judge": "claude-sonnet"}
+{"jid": "j002", "label": "ai", "confidence": 65, "features": ["Рівна енциклопедична структура", "Узагальнювальні формулювання"], "judge": "claude-sonnet"}
+{"jid": "j003", "label": "human", "confidence": 75, "features": ["Неоднорідний живий стиль", "Незвичні слова й одруківка"], "judge": "claude-sonnet"}
+{"jid": "j004", "label": "human", "confidence": 85, "features": ["Радянський науково-популярний стиль", "Конкретні деталі й дрібні огріхи"], "judge": "claude-sonnet"}
+{"jid": "j005", "label": "ai", "confidence": 80, "features": ["Гладкий журналістський текст", "Фрази на кшталт «Цікаво, що»"], "judge": "claude-sonnet"}
+{"jid": "j006", "label": "human", "confidence": 90, "features": ["Канцелярський переклад", "Неоковирні конструкції"], "judge": "claude-sonnet"}
+{"jid": "j007", "label": "human", "confidence": 55, "features": ["Конкретні дані та імена", "Рубана новинна структура"], "judge": "claude-sonnet"}
+{"jid": "j008", "label": "ai", "confidence": 80, "features": ["Багато порівнянь", "Передбачуваний сюжет і завершення"], "judge": "claude-sonnet"}
+{"jid": "j009", "label": "ai", "confidence": 75, "features": ["Стандартні образи й ритм", "Потрійні переліки"], "judge": "claude-sonnet"}
+{"jid": "j010", "label": "ai", "confidence": 75, "features": ["Надто охайна вікі-стилізація", "Рівний тон без огріхів"], "judge": "claude-sonnet"}
+{"jid": "j011", "label": "human", "confidence": 90, "features": ["Повтори й корявий синтаксис", "Помилки в іменах"], "judge": "claude-sonnet"}
+{"jid": "j012", "label": "ai", "confidence": 60, "features": ["Нагромадження правдоподібних деталей", "Шаблонна схема тендерної новини"], "judge": "claude-sonnet"}
+{"jid": "j013", "label": "ai", "confidence": 65, "features": ["Рівний енциклопедичний виклад", "Підсумкове узагальнення"], "judge": "claude-sonnet"}
+{"jid": "j014", "label": "ai", "confidence": 65, "features": ["Надто упорядкована структура", "Узагальнювальна кінцівка"], "judge": "claude-sonnet"}
+{"jid": "j015", "label": "ai", "confidence": 80, "features": ["Образні порівняння", "Сентиментальна кінцівка"], "judge": "claude-sonnet"}
+{"jid": "j016", "label": "human", "confidence": 95, "features": ["Реальний судовий документ з анонімізацією", "Канцеляризми"], "judge": "claude-sonnet"}
+{"jid": "j017", "label": "ai", "confidence": 75, "features": ["Клішовані образи", "Драматична кода"], "judge": "claude-sonnet"}
+{"jid": "j018", "label": "ai", "confidence": 65, "features": ["Узагальнена судова мова без конкретики", "Гладка логіка"], "judge": "claude-sonnet"}
+{"jid": "j019", "label": "ai", "confidence": 60, "features": ["Зразкова біографічна структура", "Загальні оцінні фрази"], "judge": "claude-sonnet"}
+{"jid": "j020", "label": "ai", "confidence": 75, "features": ["Дуже правильна структура вироку", "Рівний тон без реальних деталей"], "judge": "claude-sonnet"}
+{"jid": "j021", "label": "human", "confidence": 90, "features": ["Огріхи й повтори", "Авторська інтонація мистецтвознавця"], "judge": "claude-sonnet"}
+{"jid": "j022", "label": "ai", "confidence": 80, "features": ["Типовий фентезі-антураж", "Шаблонні образи"], "judge": "claude-sonnet"}
+{"jid": "j023", "label": "ai", "confidence": 60, "features": ["Узагальнена структура постанови", "Відсутність конкретики"], "judge": "claude-sonnet"}
+{"jid": "j024", "label": "ai", "confidence": 55, "features": ["Короткі абзаци як у шаблоні", "Вигадливо збіжні деталі"], "judge": "claude-sonnet"}
+{"jid": "j025", "label": "human", "confidence": 95, "features": ["Реальна ухвала з номерами", "Обрив тексту"], "judge": "claude-sonnet"}
+{"jid": "j026", "label": "ai", "confidence": 80, "features": ["Гладка проза з тропами", "Рефлексивний фінал"], "judge": "claude-sonnet"}
+{"jid": "j027", "label": "ai", "confidence": 75, "features": ["Акуратна композиція", "Завершення-недомовка"], "judge": "claude-sonnet"}
+{"jid": "j028", "label": "ai", "confidence": 60, "features": ["Шаблон тендерної новини", "Підозріло акуратні цифри"], "judge": "claude-sonnet"}
+{"jid": "j029", "label": "human", "confidence": 50, "features": ["Побутова новина", "Нерівна подача"], "judge": "claude-sonnet"}

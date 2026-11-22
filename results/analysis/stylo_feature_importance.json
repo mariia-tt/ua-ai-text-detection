@@ -1,0 +1,1075 @@
+{
+ "params": {
+  "num_leaves": 15,
+  "learning_rate": 0.1,
+  "n_estimators": 500,
+  "min_child_samples": 5,
+  "colsample_bytree": 0.8
+ },
+ "importance": [
+  {
+   "feature": "fw_а",
+   "gain": 554.9800552593078,
+   "splits": 211,
+   "mean_ai": 1.1110588188233677,
+   "mean_human": 0.5950903360642992
+  },
+  {
+   "feature": "para_len_mean",
+   "gain": 323.54330007263343,
+   "splits": 255,
+   "mean_ai": 41.773799545362046,
+   "mean_human": 51.11150762244077
+  },
+  {
+   "feature": "cap_word_share",
+   "gain": 272.81689492362784,
+   "splits": 218,
+   "mean_ai": 0.11500767654801397,
+   "mean_human": 0.16391231942548973
+  },
+  {
+   "feature": "sent_len_max",
+   "gain": 248.4927499908954,
+   "splits": 173,
+   "mean_ai": 30.6875,
+   "mean_human": 42.479166666666664
+  },
+  {
+   "feature": "sent_len_std",
+   "gain": 230.1822612619726,
+   "splits": 185,
+   "mean_ai": 7.305253133491635,
+   "mean_human": 10.771210275547132
+  },
+  {
+   "feature": "hapax_ratio",
+   "gain": 226.5004968001158,
+   "splits": 270,
+   "mean_ai": 0.6420728190761316,
+   "mean_human": 0.563762992078629
+  },
+  {
+   "feature": "ttr",
+   "gain": 191.6434922151966,
+   "splits": 180,
+   "mean_ai": 0.7601636575401862,
+   "mean_human": 0.7054592676914304
+  },
+  {
+   "feature": "upper_char_share",
+   "gain": 187.05185242480366,
+   "splits": 61,
+   "mean_ai": 0.01951334084872151,
+   "mean_human": 0.02874717194989777
+  },
+  {
+   "feature": "word_len_std",
+   "gain": 151.24411883205175,
+   "splits": 236,
+   "mean_ai": 3.2380734000324076,
+   "mean_human": 3.435770920922218
+  },
+  {
+   "feature": "sent_start_conj",
+   "gain": 138.714816878055,
+   "splits": 144,
+   "mean_ai": 0.030494293563250563,
+   "mean_human": 0.051451479676847815
+  },
+  {
+   "feature": "fw_що",
+   "gain": 138.3284327183501,
+   "splits": 121,
+   "mean_ai": 1.451004738880331,
+   "mean_human": 1.0273991578591113
+  },
+  {
+   "feature": "p_hyphen",
+   "gain": 109.37256424908992,
+   "splits": 62,
+   "mean_ai": 0.7164060410754135,
+   "mean_human": 1.458035665209247
+  },
+  {
+   "feature": "p_excl",
+   "gain": 103.98212957207579,
+   "splits": 92,
+   "mean_ai": 0.01582372628048995,
+   "mean_human": 0.12712405301880764
+  },
+  {
+   "feature": "p_lparen",
+   "gain": 83.34911662177183,
+   "splits": 48,
+   "mean_ai": 0.20965016318286392,
+   "mean_human": 0.9153519002754325
+  },
+  {
+   "feature": "mtld",
+   "gain": 82.49792587308912,
+   "splits": 178,
+   "mean_ai": 292.83314944099624,
+   "mean_human": 234.906016203118
+  },
+  {
+   "feature": "fw_до",
+   "gain": 71.106746819627,
+   "splits": 118,
+   "mean_ai": 1.1267604177356134,
+   "mean_human": 0.9358909601996223
+  },
+  {
+   "feature": "word_len_mean",
+   "gain": 62.292677415476646,
+   "splits": 123,
+   "mean_ai": 5.915421769291104,
+   "mean_human": 5.979839443458699
+  },
+  {
+   "feature": "p_ellipsis3",
+   "gain": 61.26372511242516,
+   "splits": 77,
+   "mean_ai": 0.009650082008477438,
+   "mean_human": 0.09629945369713713
+  },
+  {
+   "feature": "fw_та",
+   "gain": 60.16920917859534,
+   "splits": 115,
+   "mean_ai": 1.1230410127585828,
+   "mean_human": 1.2093009232015846
+  },
+  {
+   "feature": "fw_і",
+   "gain": 51.93622315005632,
+   "splits": 124,
+   "mean_ai": 1.404068396298994,
+   "mean_human": 1.5826859250807106
+  },
+  {
+   "feature": "p_apostrophe_ascii",
+   "gain": 46.05792128696339,
+   "splits": 74,
+   "mean_ai": 0.7294383029981062,
+   "mean_human": 0.4950332937807907
+  },
+  {
+   "feature": "fw_за",
+   "gain": 40.63738268375164,
+   "splits": 106,
+   "mean_ai": 1.0368827258053936,
+   "mean_human": 0.8850810557204485
+  },
+  {
+   "feature": "n_paragraphs",
+   "gain": 40.60398081148742,
+   "splits": 158,
+   "mean_ai": 6.9375,
+   "mean_human": 8.070833333333333
+  },
+  {
+   "feature": "p_emdash",
+   "gain": 40.58838605036726,
+   "splits": 64,
+   "mean_ai": 0.7581004043161576,
+   "mean_human": 1.1813440433920985
+  },
+  {
+   "feature": "p_laquo",
+   "gain": 39.54510032723192,
+   "splits": 51,
+   "mean_ai": 0.5835802416832709,
+   "mean_human": 1.6975758863783055
+  },
+  {
+   "feature": "p_comma",
+   "gain": 36.86267974606017,
+   "splits": 143,
+   "mean_ai": 10.619492572576538,
+   "mean_human": 9.922154983260857
+  },
+  {
+   "feature": "p_raquo",
+   "gain": 35.21912636375055,
+   "splits": 32,
+   "mean_ai": 0.5796452704315616,
+   "mean_human": 1.625276867840156
+  },
+  {
+   "feature": "fw_у",
+   "gain": 34.9558082127478,
+   "splits": 151,
+   "mean_ai": 1.8428052362518215,
+   "mean_human": 1.8677394356953338
+  },
+  {
+   "feature": "fw_про",
+   "gain": 34.279705695516896,
+   "splits": 108,
+   "mean_ai": 0.6598150483770155,
+   "mean_human": 0.5076022785527075
+  },
+  {
+   "feature": "long_word_share",
+   "gain": 32.81310558310361,
+   "splits": 110,
+   "mean_ai": 0.148938917146588,
+   "mean_human": 0.16112390377589164
+  },
+  {
+   "feature": "fw_й",
+   "gain": 32.77408848609775,
+   "splits": 77,
+   "mean_ai": 0.6817961590163357,
+   "mean_human": 0.38142148297600187
+  },
+  {
+   "feature": "fw_все",
+   "gain": 32.64581062988145,
+   "splits": 57,
+   "mean_ai": 0.053661199337880765,
+   "mean_human": 0.11646268686079522
+  },
+  {
+   "feature": "fw_по",
+   "gain": 26.929476865159813,
+   "splits": 64,
+   "mean_ai": 0.14126449736848162,
+   "mean_human": 0.25147266787298067
+  },
+  {
+   "feature": "fw_не",
+   "gain": 26.746025944245048,
+   "splits": 59,
+   "mean_ai": 1.4988649625623272,
+   "mean_human": 1.0885932052463934
+  },
+  {
+   "feature": "fw_його",
+   "gain": 24.047016450262163,
+   "splits": 37,
+   "mean_ai": 0.4331926332833183,
+   "mean_human": 0.3405912423598688
+  },
+  {
+   "feature": "p_rparen",
+   "gain": 23.418766621267423,
+   "splits": 34,
+   "mean_ai": 0.21073523262730834,
+   "mean_human": 0.9157119970735654
+  },
+  {
+   "feature": "fw_проте",
+   "gain": 20.361338693939615,
+   "splits": 81,
+   "mean_ai": 0.07999253074071896,
+   "mean_human": 0.038546982396295774
+  },
+  {
+   "feature": "latin_char_share",
+   "gain": 19.43489676032914,
+   "splits": 64,
+   "mean_ai": 0.001813915914334911,
+   "mean_human": 0.004507875084787786
+  },
+  {
+   "feature": "fw_з",
+   "gain": 17.427157928061206,
+   "splits": 87,
+   "mean_ai": 1.3927610598214695,
+   "mean_human": 1.5992153758824326
+  },
+  {
+   "feature": "fw_від",
+   "gain": 13.651825031032786,
+   "splits": 78,
+   "mean_ai": 0.42527605977539906,
+   "mean_human": 0.5140905616425603
+  },
+  {
+   "feature": "p_quest",
+   "gain": 13.208149783953559,
+   "splits": 22,
+   "mean_ai": 0.12007488665713066,
+   "mean_human": 0.21086194715729006
+  },
+  {
+   "feature": "fw_тільки",
+   "gain": 13.17720064392779,
+   "splits": 47,
+   "mean_ai": 0.05416051287923535,
+   "mean_human": 0.08688419715488947
+  },
+  {
+   "feature": "p_semicolon",
+   "gain": 12.317400089639705,
+   "splits": 44,
+   "mean_ai": 0.021777788332880577,
+   "mean_human": 0.12976057437319974
+  },
+  {
+   "feature": "fw_але",
+   "gain": 12.165159173833672,
+   "splits": 45,
+   "mean_ai": 0.13985743243811324,
+   "mean_human": 0.17521310116146005
+  },
+  {
+   "feature": "fw_вже",
+   "gain": 11.368321024434408,
+   "splits": 74,
+   "mean_ai": 0.1419035035459732,
+   "mean_human": 0.09274103890553173
+  },
+  {
+   "feature": "sent_len_mean",
+   "gain": 11.083047734573483,
+   "splits": 68,
+   "mean_ai": 15.275523668867818,
+   "mean_human": 18.02226680022107
+  },
+  {
+   "feature": "fw_цей",
+   "gain": 11.019324730965309,
+   "splits": 36,
+   "mean_ai": 0.03841312989174924,
+   "mean_human": 0.06771060456375802
+  },
+  {
+   "feature": "fw_в",
+   "gain": 10.836667707771994,
+   "splits": 148,
+   "mean_ai": 1.4362894125445413,
+   "mean_human": 1.7341827015237985
+  },
+  {
+   "feature": "p_colon",
+   "gain": 9.930358727229759,
+   "splits": 70,
+   "mean_ai": 0.35104872806434656,
+   "mean_human": 0.33147209157257956
+  },
+  {
+   "feature": "fw_total",
+   "gain": 9.917600312648574,
+   "splits": 69,
+   "mean_ai": 24.67361667019095,
+   "mean_human": 22.571541236315635
+  },
+  {
+   "feature": "p_dot",
+   "gain": 9.912348397047026,
+   "splits": 90,
+   "mean_ai": 7.736821677994109,
+   "mean_human": 8.549409396067295
+  },
+  {
+   "feature": "fw_після",
+   "gain": 9.828160962089896,
+   "splits": 71,
+   "mean_ai": 0.20217771937339185,
+   "mean_human": 0.14768546643273442
+  },
+  {
+   "feature": "fw_їх",
+   "gain": 9.116159181576222,
+   "splits": 32,
+   "mean_ai": 0.1170041186335716,
+   "mean_human": 0.12177599971458822
+  },
+  {
+   "feature": "fw_ця",
+   "gain": 8.57999175938312,
+   "splits": 12,
+   "mean_ai": 0.026112820005954742,
+   "mean_human": 0.03397167086915404
+  },
+  {
+   "feature": "fw_коли",
+   "gain": 8.379579551983625,
+   "splits": 23,
+   "mean_ai": 0.15291940271386997,
+   "mean_human": 0.1398524805083447
+  },
+  {
+   "feature": "fw_лише",
+   "gain": 8.109440044005169,
+   "splits": 64,
+   "mean_ai": 0.16405233288511767,
+   "mean_human": 0.08059418640101379
+  },
+  {
+   "feature": "fw_він",
+   "gain": 7.619290600152453,
+   "splits": 35,
+   "mean_ai": 0.4392409748185211,
+   "mean_human": 0.2739378958841827
+  },
+  {
+   "feature": "n_words",
+   "gain": 7.449448987637879,
+   "splits": 89,
+   "mean_ai": 260.8854166666667,
+   "mean_human": 275.1458333333333
+  },
+  {
+   "feature": "fw_вона",
+   "gain": 7.11842599947704,
+   "splits": 62,
+   "mean_ai": 0.2992023771662,
+   "mean_human": 0.1713135254146558
+  },
+  {
+   "feature": "p_apostrophe_typo",
+   "gain": 6.913767788326368,
+   "splits": 30,
+   "mean_ai": 0.0924170987506652,
+   "mean_human": 0.18528858401334705
+  },
+  {
+   "feature": "fw_тому",
+   "gain": 6.430342701380141,
+   "splits": 25,
+   "mean_ai": 0.13665927405443354,
+   "mean_human": 0.12788974829234973
+  },
+  {
+   "feature": "fw_вони",
+   "gain": 5.315964983718004,
+   "splits": 21,
+   "mean_ai": 0.14920589122738848,
+   "mean_human": 0.14604990367982162
+  },
+  {
+   "feature": "fw_під",
+   "gain": 4.465893814340234,
+   "splits": 33,
+   "mean_ai": 0.24113178405214816,
+   "mean_human": 0.1838804326158005
+  },
+  {
+   "feature": "fw_б",
+   "gain": 4.436641678912565,
+   "splits": 30,
+   "mean_ai": 0.044520249655709734,
+   "mean_human": 0.07572089381959876
+  },
+  {
+   "feature": "fw_би",
+   "gain": 4.263742032810114,
+   "splits": 19,
+   "mean_ai": 0.009604128425000242,
+   "mean_human": 0.04592405011666656
+  },
+  {
+   "feature": "fw_із",
+   "gain": 3.9731105769751593,
+   "splits": 28,
+   "mean_ai": 0.34041961531221204,
+   "mean_human": 0.260698492199668
+  },
+  {
+   "feature": "llm_total",
+   "gain": 3.7673463642131537,
+   "splits": 25,
+   "mean_ai": 0.5028539674405887,
+   "mean_human": 0.46841310276700376
+  },
+  {
+   "feature": "digit_share",
+   "gain": 3.751875997579191,
+   "splits": 46,
+   "mean_ai": 0.010103165099099726,
+   "mean_human": 0.019957632052990816
+  },
+  {
+   "feature": "p_ellipsis",
+   "gain": 3.4284684665617533,
+   "splits": 23,
+   "mean_ai": 0.0042847856649539376,
+   "mean_human": 0.06061588714957802
+  },
+  {
+   "feature": "fw_той",
+   "gain": 3.4129014434292912,
+   "splits": 18,
+   "mean_ai": 0.048485069726830414,
+   "mean_human": 0.052385069242945295
+  },
+  {
+   "feature": "llm_зокрема",
+   "gain": 2.922455089399591,
+   "splits": 61,
+   "mean_ai": 0.07533503175682586,
+   "mean_human": 0.035341549437264044
+  },
+  {
+   "feature": "p_endash",
+   "gain": 2.793520108098164,
+   "splits": 36,
+   "mean_ai": 0.15162191848324122,
+   "mean_human": 0.3586851232671618
+  },
+  {
+   "feature": "fw_які",
+   "gain": 2.632527109934017,
+   "splits": 49,
+   "mean_ai": 0.20564188639655245,
+   "mean_human": 0.17752044550210588
+  },
+  {
+   "feature": "fw_для",
+   "gain": 2.541525769222062,
+   "splits": 30,
+   "mean_ai": 0.3324849768386278,
+   "mean_human": 0.2817657939446609
+  },
+  {
+   "feature": "fw_саме",
+   "gain": 2.488722795213107,
+   "splits": 47,
+   "mean_ai": 0.11566803110704127,
+   "mean_human": 0.07877986540086755
+  },
+  {
+   "feature": "fw_також",
+   "gain": 2.306149229290895,
+   "splits": 18,
+   "mean_ai": 0.21455837334957367,
+   "mean_human": 0.2009918371838218
+  },
+  {
+   "feature": "fw_зі",
+   "gain": 2.1927150128176436,
+   "splits": 37,
+   "mean_ai": 0.11088391498523142,
+   "mean_human": 0.09165565324441897
+  },
+  {
+   "feature": "fw_яке",
+   "gain": 2.1606368423090316,
+   "splits": 35,
+   "mean_ai": 0.04650751169430637,
+   "mean_human": 0.05216122764884169
+  },
+  {
+   "feature": "llm_до_того_ж",
+   "gain": 1.9504966268432327,
+   "splits": 13,
+   "mean_ai": 0.0025417869167869167,
+   "mean_human": 0.003594876975225982
+  },
+  {
+   "feature": "p_dquote",
+   "gain": 1.9201511178398505,
+   "splits": 30,
+   "mean_ai": 0.02805537591360276,
+   "mean_human": 0.15864317226755115
+  },
+  {
+   "feature": "fw_так",
+   "gain": 1.7987481410382316,
+   "splits": 12,
+   "mean_ai": 0.1724093939560865,
+   "mean_human": 0.1487889596189163
+  },
+  {
+   "feature": "fw_на",
+   "gain": 1.4354530913406052,
+   "splits": 84,
+   "mean_ai": 1.990438253862878,
+   "mean_human": 1.8862462607188122
+  },
+  {
+   "feature": "fw_як",
+   "gain": 1.4219970856211148,
+   "splits": 43,
+   "mean_ai": 0.3836083444556968,
+   "mean_human": 0.36343254662395225
+  },
+  {
+   "feature": "fw_чи",
+   "gain": 1.261706597128068,
+   "splits": 21,
+   "mean_ai": 0.15870426636479126,
+   "mean_human": 0.14505164157333184
+  },
+  {
+   "feature": "n_sents",
+   "gain": 1.174032587558031,
+   "splits": 35,
+   "mean_ai": 18.44375,
+   "mean_human": 18.529166666666665
+  },
+  {
+   "feature": "fw_через",
+   "gain": 1.1232300498522818,
+   "splits": 49,
+   "mean_ai": 0.11585649759638814,
+   "mean_human": 0.10587539397829773
+  },
+  {
+   "feature": "fw_ми",
+   "gain": 1.082386593974661,
+   "splits": 16,
+   "mean_ai": 0.10226597127922725,
+   "mean_human": 0.09850501753549619
+  },
+  {
+   "feature": "llm_тобто",
+   "gain": 1.0090547053841874,
+   "splits": 36,
+   "mean_ai": 0.030351325052681226,
+   "mean_human": 0.029038710762731915
+  },
+  {
+   "feature": "fw_який",
+   "gain": 0.9190106191090308,
+   "splits": 40,
+   "mean_ai": 0.17988272181034368,
+   "mean_human": 0.17299859258143838
+  },
+  {
+   "feature": "fw_це",
+   "gain": 0.8749441736727022,
+   "splits": 20,
+   "mean_ai": 0.2955061397473891,
+   "mean_human": 0.3045959167914091
+  },
+  {
+   "feature": "fw_адже",
+   "gain": 0.715589297178667,
+   "splits": 11,
+   "mean_ai": 0.024108957965873076,
+   "mean_human": 0.021055019621987567
+  },
+  {
+   "feature": "fw_бо",
+   "gain": 0.5972573551116511,
+   "splits": 9,
+   "mean_ai": 0.0793361058448992,
+   "mean_human": 0.0692650421276359
+  },
+  {
+   "feature": "fw_ж",
+   "gain": 0.5307243638089858,
+   "splits": 14,
+   "mean_ai": 0.07148291708919315,
+   "mean_human": 0.10826717933034383
+  },
+  {
+   "feature": "fw_однак",
+   "gain": 0.5050490110297687,
+   "splits": 29,
+   "mean_ai": 0.036515509837160884,
+   "mean_human": 0.05564247356387978
+  },
+  {
+   "feature": "fw_при",
+   "gain": 0.4294700054451823,
+   "splits": 17,
+   "mean_ai": 0.06924615555078643,
+   "mean_human": 0.12579586111140825
+  },
+  {
+   "feature": "fw_ще",
+   "gain": 0.34760487568564713,
+   "splits": 12,
+   "mean_ai": 0.1758241904240034,
+   "mean_human": 0.14275163686217726
+  },
+  {
+   "feature": "llm_таким_чином",
+   "gain": 0.2808382189832628,
+   "splits": 30,
+   "mean_ai": 0.012522838499240572,
+   "mean_human": 0.015274803423629543
+  },
+  {
+   "feature": "fw_навіть",
+   "gain": 0.2435711845755577,
+   "splits": 10,
+   "mean_ai": 0.08544303751065271,
+   "mean_human": 0.0670015122728676
+  },
+  {
+   "feature": "llm_отже",
+   "gain": 0.20343064540065825,
+   "splits": 9,
+   "mean_ai": 0.011863728160868154,
+   "mean_human": 0.006872871835775101
+  },
+  {
+   "feature": "fw_ці",
+   "gain": 0.20305458217626438,
+   "splits": 17,
+   "mean_ai": 0.04233943681870396,
+   "mean_human": 0.05175589536795593
+  },
+  {
+   "feature": "fw_її",
+   "gain": 0.18913707847241312,
+   "splits": 17,
+   "mean_ai": 0.23445043984298988,
+   "mean_human": 0.17776660819255555
+  },
+  {
+   "feature": "llm_також",
+   "gain": 0.14065275574102998,
+   "splits": 3,
+   "mean_ai": 0.21455837334957367,
+   "mean_human": 0.2009918371838218
+  },
+  {
+   "feature": "fw_щоб",
+   "gain": 0.1322699451702647,
+   "splits": 16,
+   "mean_ai": 0.08382071627075004,
+   "mean_human": 0.06706199195923264
+  },
+  {
+   "feature": "fw_ти",
+   "gain": 0.07349324866663665,
+   "splits": 8,
+   "mean_ai": 0.05249505621130924,
+   "mean_human": 0.08824413660170873
+  },
+  {
+   "feature": "llm_водночас",
+   "gain": 0.06852231326047331,
+   "splits": 9,
+   "mean_ai": 0.02957119034615348,
+   "mean_human": 0.01072456882051768
+  },
+  {
+   "feature": "llm_щодо",
+   "gain": 0.06332890829071403,
+   "splits": 6,
+   "mean_ai": 0.05821774085272516,
+   "mean_human": 0.07681429771741781
+  },
+  {
+   "feature": "fw_я",
+   "gain": 0.0533521615434438,
+   "splits": 8,
+   "mean_ai": 0.3482630581757443,
+   "mean_human": 0.26221868716877883
+  },
+  {
+   "feature": "fw_над",
+   "gain": 0.052858989452943206,
+   "splits": 6,
+   "mean_ai": 0.05872569898381903,
+   "mean_human": 0.037033905660444316
+  },
+  {
+   "feature": "fw_усі",
+   "gain": 0.04349430120782927,
+   "splits": 4,
+   "mean_ai": 0.025429120049253264,
+   "mean_human": 0.024645756116079408
+  },
+  {
+   "feature": "fw_яка",
+   "gain": 0.04149521322688088,
+   "splits": 12,
+   "mean_ai": 0.12009169320775773,
+   "mean_human": 0.11271599607349894
+  },
+  {
+   "feature": "fw_ні",
+   "gain": 0.0411460007308051,
+   "splits": 4,
+   "mean_ai": 0.08892542014633181,
+   "mean_human": 0.06526079641435832
+  },
+  {
+   "feature": "llm_з_огляду_на",
+   "gain": 0.008366197987925261,
+   "splits": 4,
+   "mean_ai": 0.016280977959320375,
+   "mean_human": 0.004193633927255654
+  },
+  {
+   "feature": "fw_же",
+   "gain": 0.007192487129941583,
+   "splits": 5,
+   "mean_ai": 0.009097626630579093,
+   "mean_human": 0.02709384941224532
+  },
+  {
+   "feature": "llm_насамперед",
+   "gain": 0.0018811699701473117,
+   "splits": 1,
+   "mean_ai": 0.005572592369914331,
+   "mean_human": 0.002216312056737589
+  },
+  {
+   "feature": "llm_крім_того",
+   "gain": 0.0012213500449433923,
+   "splits": 1,
+   "mean_ai": 0.017173970840678048,
+   "mean_human": 0.027869361206350276
+  },
+  {
+   "feature": "llm_при_цьому",
+   "gain": 0.001214819960296154,
+   "splits": 1,
+   "mean_ai": 0.005354145600428698,
+   "mean_human": 0.018499918340795975
+  },
+  {
+   "feature": "llm_важливо",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.0026073230884458196,
+   "mean_human": 0.0018326267784308057
+  },
+  {
+   "feature": "llm_загалом",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.009842915939312682,
+   "mean_human": 0.010656111252314556
+  },
+  {
+   "feature": "llm_відтак",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.004686508360551015,
+   "mean_human": 0.01009274282949957
+  },
+  {
+   "feature": "llm_у_свою_чергу",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.0015639261782319286,
+   "mean_human": 0.0040107464977931296
+  },
+  {
+   "feature": "llm_варто_зазначити",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.0009735202492211838,
+   "mean_human": 0.0
+  },
+  {
+   "feature": "llm_слід_зазначити",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.000513136288998358,
+   "mean_human": 0.0
+  },
+  {
+   "feature": "llm_окрім_того",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.0033229356306312607,
+   "mean_human": 0.005334294072330855
+  },
+  {
+   "feature": "llm_в_цілому",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.0,
+   "mean_human": 0.005053839649111465
+  },
+  {
+   "feature": "llm_у_цілому",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.0,
+   "mean_human": 0.0
+  },
+  {
+   "feature": "llm_у_такий_спосіб",
+   "gain": 0.0,
+   "splits": 0,
+   "mean_ai": 0.0,
+   "mean_human": 0.0
+  }
+ ],
+ "tuning_log": [
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.1,
+   "n_estimators": 500,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9829166666666667,
+   "val_logloss": 0.17981965733487282
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.1,
+   "n_estimators": 500,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.9824999999999999,
+   "val_logloss": 0.18022619939017978
+  },
+  {
+   "num_leaves": 7,
+   "learning_rate": 0.1,
+   "n_estimators": 500,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.9823958333333334,
+   "val_logloss": 0.1768793792766891
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.1,
+   "n_estimators": 500,
+   "min_child_samples": 20,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.9821354166666668,
+   "val_logloss": 0.1789504855447995
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.1,
+   "n_estimators": 500,
+   "min_child_samples": 20,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.98203125,
+   "val_logloss": 0.18259324654081918
+  },
+  {
+   "num_leaves": 7,
+   "learning_rate": 0.1,
+   "n_estimators": 500,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9813020833333334,
+   "val_logloss": 0.1866702832730365
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.1,
+   "n_estimators": 200,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9812760416666667,
+   "val_logloss": 0.17281530114882582
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.03,
+   "n_estimators": 500,
+   "min_child_samples": 20,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.9811718749999999,
+   "val_logloss": 0.16971422617858822
+  },
+  {
+   "num_leaves": 7,
+   "learning_rate": 0.1,
+   "n_estimators": 500,
+   "min_child_samples": 20,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.980625,
+   "val_logloss": 0.18301998391269958
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.1,
+   "n_estimators": 200,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.9805989583333333,
+   "val_logloss": 0.17562755915970632
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.1,
+   "n_estimators": 200,
+   "min_child_samples": 20,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9805208333333333,
+   "val_logloss": 0.174103482674119
+  },
+  {
+   "num_leaves": 7,
+   "learning_rate": 0.1,
+   "n_estimators": 500,
+   "min_child_samples": 20,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9804427083333334,
+   "val_logloss": 0.1888264347176654
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.03,
+   "n_estimators": 500,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.9803125,
+   "val_logloss": 0.17263397210608447
+  },
+  {
+   "num_leaves": 7,
+   "learning_rate": 0.1,
+   "n_estimators": 200,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.9802083333333332,
+   "val_logloss": 0.17186883444052004
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.1,
+   "n_estimators": 200,
+   "min_child_samples": 20,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.98015625,
+   "val_logloss": 0.1758164322583491
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.03,
+   "n_estimators": 500,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9799479166666667,
+   "val_logloss": 0.17776786437628986
+  },
+  {
+   "num_leaves": 15,
+   "learning_rate": 0.03,
+   "n_estimators": 500,
+   "min_child_samples": 20,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9797135416666668,
+   "val_logloss": 0.17462569871256758
+  },
+  {
+   "num_leaves": 7,
+   "learning_rate": 0.03,
+   "n_estimators": 500,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.5,
+   "val_auroc": 0.9790625,
+   "val_logloss": 0.1728183163209447
+  },
+  {
+   "num_leaves": 7,
+   "learning_rate": 0.1,
+   "n_estimators": 200,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9787760416666668,
+   "val_logloss": 0.17727264250804933
+  },
+  {
+   "num_leaves": 7,
+   "learning_rate": 0.03,
+   "n_estimators": 500,
+   "min_child_samples": 5,
+   "colsample_bytree": 0.8,
+   "val_auroc": 0.9787239583333333,
+   "val_logloss": 0.17782790981748817
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "model": "Hello-SimpleAI/chatgpt-detector-roberta",
+ "ai_index": 1,
+ "id2label": {
+  "0": "Human",
+  "1": "ChatGPT"
+ },
+ "max_len": 512,
+ "device": "mps",
+ "n": 1643,
+ "runtime_s": 140.3
+}

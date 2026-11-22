@@ -1,0 +1,30 @@
+{"jid": "j120", "label": "ai", "confidence": 68, "features": ["вичерпна рівна структура абзаців", "гладкий енциклопедичний тон без вікі-артефактів"], "judge": "claude-sonnet"}
+{"jid": "j121", "label": "human", "confidence": 92, "features": ["вікі-артефакти (рос. формульная единица, CH 3 COOH)", "незграбні формулювання"], "judge": "claude-sonnet"}
+{"jid": "j122", "label": "ai", "confidence": 62, "features": ["надто охайний шаблонний виклад", "узагальнені деталі без шорсткості"], "judge": "claude-sonnet"}
+{"jid": "j123", "label": "ai", "confidence": 60, "features": ["гладкий, повний нарис без описок", "типова структура вироку"], "judge": "claude-sonnet"}
+{"jid": "j124", "label": "ai", "confidence": 66, "features": ["стислий узагальнений виклад", "відсутність реальних реквізитів, рівний стиль"], "judge": "claude-sonnet"}
+{"jid": "j125", "label": "ai", "confidence": 85, "features": ["типова новина з вигаданими деталями", "рівні абзаци, завершальна фраза про плани"], "judge": "claude-sonnet"}
+{"jid": "j126", "label": "ai", "confidence": 70, "features": ["стислий шаблонний виклад", "акуратна логіка без помилок"], "judge": "claude-sonnet"}
+{"jid": "j127", "label": "human", "confidence": 90, "features": ["живий авторський стиль, іронія", "латинська I замість І, природні огріхи"], "judge": "claude-sonnet"}
+{"jid": "j128", "label": "ai", "confidence": 88, "features": ["штампи: пісок між пальцями, золотаві смуги", "сентиментальна рівна символіка"], "judge": "claude-sonnet"}
+{"jid": "j129", "label": "ai", "confidence": 80, "features": ["кінематографічні порівняння", "чисті динамічні діалоги, шаблонна інтрига"], "judge": "claude-sonnet"}
+{"jid": "j130", "label": "human", "confidence": 92, "features": ["обривчаста новинна структура Вісника", "недокінчені лапки, конкретні імена"], "judge": "claude-sonnet"}
+{"jid": "j131", "label": "human", "confidence": 92, "features": ["самобутні образи (дріжджова паляниця, коровай)", "довгі нерівні речення, авторські відступи"], "judge": "claude-sonnet"}
+{"jid": "j132", "label": "ai", "confidence": 88, "features": ["узагальнені деталі без імен", "рівний журналістський шаблон"], "judge": "claude-sonnet"}
+{"jid": "j133", "label": "human", "confidence": 90, "features": ["вікі-стиль з японськими написаннями", "описки (стродавніх) і складні конструкції"], "judge": "claude-sonnet"}
+{"jid": "j134", "label": "human", "confidence": 92, "features": ["конкретні цитати й імена", "неоднорідний репортажний стиль"], "judge": "claude-sonnet"}
+{"jid": "j135", "label": "ai", "confidence": 85, "features": ["стилізована притчева проза", "типові метафори, рівна композиція"], "judge": "claude-sonnet"}
+{"jid": "j136", "label": "ai", "confidence": 78, "features": ["надто рівна повнота розділів", "гладкі узагальнення"], "judge": "claude-sonnet"}
+{"jid": "j137", "label": "ai", "confidence": 82, "features": ["загальні формулювання, помірні твердження", "відсутність конкретики, акуратна структура"], "judge": "claude-sonnet"}
+{"jid": "j138", "label": "human", "confidence": 93, "features": ["уривчастий формат закупівельної новини", "конкретні імена та неоковирність фраз"], "judge": "claude-sonnet"}
+{"jid": "j139", "label": "ai", "confidence": 88, "features": ["узагальнена історія без імен", "шаблонні висновки експертів"], "judge": "claude-sonnet"}
+{"jid": "j140", "label": "ai", "confidence": 85, "features": ["детективний штамп, гладка проза", "сюжет мов переказ оригіналу"], "judge": "claude-sonnet"}
+{"jid": "j141", "label": "ai", "confidence": 88, "features": ["узагальнені деталі", "правильна схема: пояснення міськради, активісти"], "judge": "claude-sonnet"}
+{"jid": "j142", "label": "human", "confidence": 93, "features": ["описки (ОлександрЛаврінчук, Енегельса)", "конкретні факти й нагадування"], "judge": "claude-sonnet"}
+{"jid": "j143", "label": "ai", "confidence": 70, "features": ["рівний енциклопедичний переказ сюжету", "відсутність вікі-артефактів"], "judge": "claude-sonnet"}
+{"jid": "j144", "label": "human", "confidence": 92, "features": ["пропущені пробіли, описки", "реальні суми та канцелярит"], "judge": "claude-sonnet"}
+{"jid": "j145", "label": "human", "confidence": 92, "features": ["канцелярські огріхи", "реальні подробиці справи"], "judge": "claude-sonnet"}
+{"jid": "j146", "label": "human", "confidence": 90, "features": ["новинний стиль з конкретними назвами", "нерівні фрази"], "judge": "claude-sonnet"}
+{"jid": "j147", "label": "ai", "confidence": 78, "features": ["гладкий оглядовий виклад", "притчева кінцівка про отамана"], "judge": "claude-sonnet"}
+{"jid": "j148", "label": "human", "confidence": 92, "features": ["технічні подробиці, нерівна пунктуація", "змішана латиниця, різнобій чисел"], "judge": "claude-sonnet"}
+{"jid": "j149", "label": "human", "confidence": 93, "features": ["конкретні імена, суми", "уривчастий журналістський формат"], "judge": "claude-sonnet"}

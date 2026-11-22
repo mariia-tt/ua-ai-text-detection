@@ -1,0 +1,27 @@
+{
+ "name": "ukr_roberta_base",
+ "model": "youscan/ukr-roberta-base",
+ "args": {
+  "epochs_planned": 4,
+  "bs": 4,
+  "accum": 4,
+  "grad_ckpt": true,
+  "train_emb": false,
+  "lr": 2e-05,
+  "max_len": 512,
+  "seed": 42,
+  "device": "mps"
+ },
+ "epochs": [
+  {
+   "epoch": 1,
+   "train_loss": 0.6243485501243009,
+   "val_loss": 0.4436180969079336,
+   "val_auroc": 0.88234375,
+   "val_macro_f1@0.5": 0.7893772893772893
+  }
+ ],
+ "best_epoch": 1,
+ "note": "Only 1 epoch completed under the 5 GB memory cap on Mac MPS (later epochs repeatedly exceeded the cap; CPU run ~10 h). Scored with the epoch-1 checkpoint. Embeddings frozen.",
+ "inference_sec": 1676.4
+}

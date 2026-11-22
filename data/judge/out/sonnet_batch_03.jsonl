@@ -1,0 +1,30 @@
+{"jid": "j090", "label": "ai", "confidence": 75, "features": ["гладка енциклопедична структура", "узагальнені формулювання без конкретики"], "judge": "claude-sonnet"}
+{"jid": "j091", "label": "human", "confidence": 90, "features": ["вікі-стиль з огріхами (\"— або 1991\")", "конкретні родинні дані"], "judge": "claude-sonnet"}
+{"jid": "j092", "label": "ai", "confidence": 65, "features": ["дуже рівна структура викладу", "чистий узагальнюючий тон"], "judge": "claude-sonnet"}
+{"jid": "j093", "label": "ai", "confidence": 80, "features": ["шаблонний судовий виклад без ОСОБА_N", "ідеально впорядковані абзаци"], "judge": "claude-sonnet"}
+{"jid": "j094", "label": "ai", "confidence": 85, "features": ["перелік принципів за схемою", "абстрактна канцелярська мова"], "judge": "claude-sonnet"}
+{"jid": "j095", "label": "ai", "confidence": 90, "features": ["розмиті узагальнення, мало фактів", "штампи про «віддалені куточки»"], "judge": "claude-sonnet"}
+{"jid": "j096", "label": "ai", "confidence": 80, "features": ["гладке популярне оповідання", "завершальний висновок-мораль"], "judge": "claude-sonnet"}
+{"jid": "j097", "label": "ai", "confidence": 65, "features": ["занадто охайна структура рішення", "відсутність канцелярських шорсткостей"], "judge": "claude-sonnet"}
+{"jid": "j098", "label": "ai", "confidence": 72, "features": ["акуратні порівняння й емоційна кульмінація", "завершена мініатюра з «точною» кінцівкою"], "judge": "claude-sonnet"}
+{"jid": "j099", "label": "human", "confidence": 85, "features": ["емоційна неоковирна підлітково-жива проза", "несподівані деталі й розрив ритму"], "judge": "claude-sonnet"}
+{"jid": "j100", "label": "ai", "confidence": 70, "features": ["гладка стилізація", "штампи («ніби розглядав річ у крамниці»)"], "judge": "claude-sonnet"}
+{"jid": "j101", "label": "human", "confidence": 95, "features": ["реальний протокол з анонімізацією", "канцелярські огріхи й пропуски пробілів"], "judge": "claude-sonnet"}
+{"jid": "j102", "label": "human", "confidence": 95, "features": ["кострубатий переклад вікі", "неузгоджені фрагменти"], "judge": "claude-sonnet"}
+{"jid": "j103", "label": "ai", "confidence": 85, "features": ["короткий акуратний шаблон рішення", "узагальнений виклад статей"], "judge": "claude-sonnet"}
+{"jid": "j104", "label": "human", "confidence": 90, "features": ["самобутні неологізми й діалектизми", "нестандартний синтаксис"], "judge": "claude-sonnet"}
+{"jid": "j105", "label": "human", "confidence": 80, "features": ["реальні дані, дати, номери постанов", "обірваний текст"], "judge": "claude-sonnet"}
+{"jid": "j106", "label": "ai", "confidence": 85, "features": ["узагальнений життєпис без конкретики", "рівні абзаци з клішованими оцінками"], "judge": "claude-sonnet"}
+{"jid": "j107", "label": "ai", "confidence": 75, "features": ["шаблонна новинна структура", "гладкий висновок про щорічність"], "judge": "claude-sonnet"}
+{"jid": "j108", "label": "human", "confidence": 92, "features": ["живий міліцейський пресреліз з огріхами", "конкретика та канцеляризми"], "judge": "claude-sonnet"}
+{"jid": "j109", "label": "ai", "confidence": 75, "features": ["надто струнка розслідувальна структура", "вигадливо щільні деталі"], "judge": "claude-sonnet"}
+{"jid": "j110", "label": "human", "confidence": 90, "features": ["вікі-переклад з незграбністю", "фактологічні плутанини"], "judge": "claude-sonnet"}
+{"jid": "j111", "label": "ai", "confidence": 62, "features": ["дуже акуратна структура ухвали", "послідовний аргументаційний виклад"], "judge": "claude-sonnet"}
+{"jid": "j112", "label": "ai", "confidence": 65, "features": ["стисла енциклопедична довідка", "рівний виклад з критикою наприкінці"], "judge": "claude-sonnet"}
+{"jid": "j113", "label": "human", "confidence": 85, "features": ["авторський стиль з іронією", "образні відступи, неоднорідна лексика"], "judge": "claude-sonnet"}
+{"jid": "j114", "label": "human", "confidence": 88, "features": ["регіональна юридична замітка", "живі просторічні вислови"], "judge": "claude-sonnet"}
+{"jid": "j115", "label": "ai", "confidence": 80, "features": ["узагальнена довідка", "гладкі переходи й завершальне речення"], "judge": "claude-sonnet"}
+{"jid": "j116", "label": "ai", "confidence": 80, "features": ["штампи «результати виявилися красномовними»", "симетрична журналістська структура"], "judge": "claude-sonnet"}
+{"jid": "j117", "label": "human", "confidence": 80, "features": ["реальний судовий шаблон з ОСОБА_N", "типові огріхи (зобов`язався)"], "judge": "claude-sonnet"}
+{"jid": "j118", "label": "human", "confidence": 95, "features": ["реальний обвинувальний акт", "монотонні канцелярські повтори"], "judge": "claude-sonnet"}
+{"jid": "j119", "label": "ai", "confidence": 70, "features": ["узагальнена довідка про місто", "штампи і плавні переходи"], "judge": "claude-sonnet"}
