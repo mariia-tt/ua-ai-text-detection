@@ -1,0 +1,151 @@
+{
+ "n_test": {
+  "human": 40,
+  "claude": 80,
+  "mamay": 80
+ },
+ "A": {
+  "TF-IDF, train Claude": {
+   "vs_claude": 0.9993749999999999,
+   "vs_mamay": 0.8096874999999999,
+   "vs_claude_zero_shot": 1.0,
+   "vs_mamay_zero_shot": 0.809375,
+   "vs_claude_few_shot": 0.9987499999999999,
+   "vs_mamay_few_shot": 0.81,
+   "vs_mamay_len_ok": 0.8074626865671642,
+   "n_mamay_len_ok": 67
+  },
+  "Стилометрія, train Claude": {
+   "vs_claude": 0.9825,
+   "vs_mamay": 0.8781250000000002,
+   "vs_claude_zero_shot": 0.989375,
+   "vs_mamay_zero_shot": 0.8718750000000001,
+   "vs_claude_few_shot": 0.975625,
+   "vs_mamay_few_shot": 0.8843749999999999,
+   "vs_mamay_len_ok": 0.8779850746268657,
+   "n_mamay_len_ok": 67
+  },
+  "TF-IDF, train MamayLM": {
+   "vs_claude": 0.809375,
+   "vs_mamay": 0.9740625,
+   "vs_claude_zero_shot": 0.91875,
+   "vs_mamay_zero_shot": 0.984375,
+   "vs_claude_few_shot": 0.7000000000000001,
+   "vs_mamay_few_shot": 0.9637500000000001,
+   "vs_mamay_len_ok": 0.9723880597014927,
+   "n_mamay_len_ok": 67
+  },
+  "Стилометрія, train MamayLM": {
+   "vs_claude": 0.7996875,
+   "vs_mamay": 0.9725,
+   "vs_claude_zero_shot": 0.83875,
+   "vs_mamay_zero_shot": 0.9756250000000001,
+   "vs_claude_few_shot": 0.760625,
+   "vs_mamay_few_shot": 0.969375,
+   "vs_mamay_len_ok": 0.9746268656716418,
+   "n_mamay_len_ok": 67
+  },
+  "TF-IDF, train Claude+MamayLM": {
+   "vs_claude": 0.9818749999999999,
+   "vs_mamay": 0.9518749999999999,
+   "vs_claude_zero_shot": 0.995625,
+   "vs_mamay_zero_shot": 0.9568749999999999,
+   "vs_claude_few_shot": 0.9681249999999999,
+   "vs_mamay_few_shot": 0.946875,
+   "vs_mamay_len_ok": 0.9496268656716418,
+   "n_mamay_len_ok": 67
+  },
+  "Стилометрія, train Claude+MamayLM": {
+   "vs_claude": 0.9637499999999999,
+   "vs_mamay": 0.9778125,
+   "vs_claude_zero_shot": 0.979375,
+   "vs_mamay_zero_shot": 0.984375,
+   "vs_claude_few_shot": 0.948125,
+   "vs_mamay_few_shot": 0.97125,
+   "vs_mamay_len_ok": 0.9802238805970149,
+   "n_mamay_len_ok": 67
+  },
+  "TF-IDF, train Claude (4 домени)": {
+   "vs_claude": 0.998125,
+   "vs_mamay": 0.8078125,
+   "vs_claude_zero_shot": 1.0,
+   "vs_mamay_zero_shot": 0.8143750000000001,
+   "vs_claude_few_shot": 0.9962500000000001,
+   "vs_mamay_few_shot": 0.80125,
+   "vs_mamay_len_ok": 0.808955223880597,
+   "n_mamay_len_ok": 67
+  }
+ },
+ "B": {
+  "XLM-R-base (fine-tune на Claude)": {
+   "vs_claude": 0.9253125,
+   "vs_mamay": 0.769375,
+   "vs_claude_zero_shot": 0.9724999999999999,
+   "vs_mamay_zero_shot": 0.763125,
+   "vs_claude_few_shot": 0.878125,
+   "vs_mamay_few_shot": 0.775625,
+   "vs_mamay_len_ok": 0.767910447761194,
+   "n_mamay_len_ok": 67,
+   "threshold_from_claude_val": 1.352277159690857,
+   "recall_claude": 1.0,
+   "recall_mamay": 0.875,
+   "fpr_human": 0.5
+  },
+  "ukr-roberta-base (1 епоха, на Claude)": {
+   "vs_claude": 0.8525,
+   "vs_mamay": 0.7565624999999999,
+   "vs_claude_zero_shot": 0.905,
+   "vs_mamay_zero_shot": 0.768125,
+   "vs_claude_few_shot": 0.8,
+   "vs_mamay_few_shot": 0.7450000000000001,
+   "vs_mamay_len_ok": 0.7638059701492538,
+   "n_mamay_len_ok": 67,
+   "threshold_from_claude_val": -0.36546790599823,
+   "recall_claude": 0.85,
+   "recall_mamay": 0.7,
+   "fpr_human": 0.275
+  },
+  "HF bibbbu multilingual": {
+   "vs_claude": 0.60515625,
+   "vs_mamay": 0.7575,
+   "vs_claude_zero_shot": 0.639375,
+   "vs_mamay_zero_shot": 0.754375,
+   "vs_claude_few_shot": 0.5709375000000001,
+   "vs_mamay_few_shot": 0.760625,
+   "vs_mamay_len_ok": 0.7682835820895523,
+   "n_mamay_len_ok": 67,
+   "threshold_from_claude_val": 0.9995811581611633,
+   "recall_claude": 0.4875,
+   "recall_mamay": 0.5375,
+   "fpr_human": 0.225
+  },
+  "Binoculars (Qwen2.5-0.5B)": {
+   "vs_claude": 0.7396874999999999,
+   "vs_mamay": 0.8503125,
+   "vs_claude_zero_shot": 0.7737499999999999,
+   "vs_mamay_zero_shot": 0.875,
+   "vs_claude_few_shot": 0.7056250000000001,
+   "vs_mamay_few_shot": 0.8256249999999999,
+   "vs_mamay_len_ok": 0.8410447761194031,
+   "n_mamay_len_ok": 67,
+   "threshold_from_claude_val": -0.9469844698905945,
+   "recall_claude": 0.5125,
+   "recall_mamay": 0.7125,
+   "fpr_human": 0.125
+  },
+  "Fast-DetectGPT (Qwen2.5-0.5B)": {
+   "vs_claude": 0.7175,
+   "vs_mamay": 0.78,
+   "vs_claude_zero_shot": 0.7218749999999999,
+   "vs_mamay_zero_shot": 0.79375,
+   "vs_claude_few_shot": 0.713125,
+   "vs_mamay_few_shot": 0.76625,
+   "vs_mamay_len_ok": 0.7652985074626866,
+   "n_mamay_len_ok": 67,
+   "threshold_from_claude_val": 0.5929588675498962,
+   "recall_claude": 0.5,
+   "recall_mamay": 0.6625,
+   "fpr_human": 0.225
+  }
+ }
+}

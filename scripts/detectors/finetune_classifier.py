@@ -28,10 +28,12 @@ from sklearn.metrics import f1_score, roc_auc_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
 ROOT = Path(__file__).resolve().parents[2]
-DET = ROOT / "data" / "final" / "detection"
+DET = Path(os.environ["DETECTION_DIR"]) if os.environ.get("DETECTION_DIR") else ROOT / "data" / "final" / "detection"
 
 
 def load(p):
+    if not Path(p).exists():  # e.g. no human_extra in an extra scoring set
+        return []
     with open(p, encoding="utf-8") as f:
         return [json.loads(l) for l in f if l.strip()]
 
@@ -119,6 +121,8 @@ def main():
     # val preds written = val used for selection (seen domains only in LODO) -> threshold from seen domains
     val_out = val
 
+    if a.infer_from:  # scoring only: no class weights / model init needed
+        return infer(a, dev, val_out, test, extra)
     n_ai = sum(r["label"] == "ai" for r in train)
     n_h = len(train) - n_ai
     cw = torch.tensor([len(train) / (2 * n_h), len(train) / (2 * n_ai)], dtype=torch.float32)
@@ -216,6 +220,8 @@ def infer(a, dev, val_out, test, extra):
     ti = time.time()
     preds = {}
     for rows in (val_out, test, extra):
+        if not rows:
+            continue
         p, _ = predict(model, rows, tok, a.bs, a.max_len, dev)
         preds.update(p)
         if dev.type == "mps":

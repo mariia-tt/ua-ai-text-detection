@@ -41,6 +41,16 @@ JOBS = [
                           "ukr_roberta_base", "--epochs", "4", "--bs", "4", "--accum", "4", "--grad_ckpt",
                           "--device", "cpu"],
      ["ukr_roberta_base"]),  # embeddings frozen too (full training OOMs at 5 GB); same setup as xlmr_base
+    # --- MamayLM texts (run with DETECTION_DIR=data/final/detection_mamay): models trained on Claude only
+    ("zeroshot_qwen_mamay", [D + "zeroshot_lm.py", "--base", "Qwen/Qwen2.5-0.5B", "--inst", "Qwen/Qwen2.5-0.5B-Instruct",
+                             "--tag", "qwen2.5-0.5b_mamay", "--dtype", "float16"], []),
+    ("hf_bibbbu_mamay", [D + "hf_classifier.py", "--model", "bibbbu/multilingual-ai-human-detector_xlm-roberta-base",
+                         "--name", "hf_bibbbu_xlmr_mamay", "--ai-index", "1", "--bs", "4"], []),
+    ("xlmr_base_mamay", [D + "finetune_classifier.py", "--model", "FacebookAI/xlm-roberta-base", "--name",
+                         "xlmr_base_mamay", "--bs", "4", "--infer_from", "models/xlmr_base_best_trainable.pt"], []),
+    ("ukr_roberta_base_mamay", [D + "finetune_classifier.py", "--model", "youscan/ukr-roberta-base", "--name",
+                                "ukr_roberta_base_mamay", "--bs", "4", "--infer_from",
+                                "models/ukr_roberta_base_ep1_backup.pt"], []),
 ]
 UNIT = {"B": 1 / 2**20, "KB": 1 / 1024, "MB": 1, "GB": 1024}
 

@@ -1,0 +1,10 @@
+{
+ "base": "Qwen/Qwen2.5-0.5B",
+ "inst": "Qwen/Qwen2.5-0.5B-Instruct",
+ "dtype": "float16",
+ "device": "mps",
+ "n": 160,
+ "runtime_s": 174.7,
+ "mean_tokens": 511.89375,
+ "frac_truncated": 0.9875
+}

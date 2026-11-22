@@ -13,6 +13,8 @@
 | `data/final/dataset.jsonl`, `.csv` | основний датасет (поле `pair_id` пов'язує людський текст з його AI-версіями) |
 | `data/final/detection/` | фіксоване розбиття train / val / test і додаткові людські тексти |
 | `data/final/pool_A_examples.jsonl` | людські тексти, які йшли у few-shot промпти (не для train / test) |
+| `data/mamay/` | 399 текстів другого генератора, MamayLM-27B (news, fiction), з тими самими промптами; опис у README всередині |
+| `data/final/detection_mamay/`, `data/final/dataset_multi.jsonl` | тексти MamayLM у тому самому розбитті; спільна таблиця Claude + MamayLM |
 | `data/raw/`, `data/splits/`, `data/topics/`, `data/prompts/`, `data/generated/` | проміжні етапи побудови датасету |
 | `data/judge/` | сліпі батчі для LLM-judge і відповіді суддів |
 | `scripts/` | збір даних, генерація, розбиття, метрики |

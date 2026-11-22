@@ -1,0 +1,12 @@
+{
+ "model": "bibbbu/multilingual-ai-human-detector_xlm-roberta-base",
+ "ai_index": 1,
+ "id2label": {
+  "0": "LABEL_0",
+  "1": "LABEL_1"
+ },
+ "max_len": 512,
+ "device": "mps",
+ "n": 160,
+ "runtime_s": 13.4
+}

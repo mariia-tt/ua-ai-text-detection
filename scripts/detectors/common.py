@@ -5,11 +5,12 @@ NOTE: reconstructed after an accidental overwrite; API used by tfidf_char_lr.py
 zero-shot / HF detector scripts (load_rows, write_items, pick_device, MAX_TOKENS).
 """
 import json
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DET = ROOT / "data" / "final" / "detection"
+DET = Path(os.environ["DETECTION_DIR"]) if os.environ.get("DETECTION_DIR") else ROOT / "data" / "final" / "detection"
 PREDS = ROOT / "results" / "preds"
 ANALYSIS = ROOT / "results" / "analysis"
 SPLITS = ["train", "val", "test", "human_extra"]
@@ -38,7 +39,8 @@ def load_all():
 def load_rows(splits=SCORE_SPLITS):
     rows = []
     for s in splits:
-        rows += _load(DET / f"{s}.jsonl")
+        if (DET / f"{s}.jsonl").exists():
+            rows += _load(DET / f"{s}.jsonl")
     return rows
 
 
