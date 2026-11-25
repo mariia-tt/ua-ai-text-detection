@@ -25,6 +25,7 @@
 | `results/preds/` | передбачення детекторів |
 | `results/quality/` | метрики якості і схожості на людський текст |
 | `results/analysis/` | важливість ознак, логи тренування |
+| `results/robustness_tables.md` | статистичні перевірки: парний bootstrap H2, CI для MamayLM, TPR@FPR на 1243 людських текстах, знак оцінки, ручні правки |
 | `INSTRUCTIONS_RUN.md` | як запустити важкі моделі на GPU (Colab) |
 
 ## Запуск
