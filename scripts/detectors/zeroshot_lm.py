@@ -81,6 +81,8 @@ def main():
     ap.add_argument("--tag", required=True)
     ap.add_argument("--dtype", default="float16", choices=["float16", "bfloat16", "float32"])
     ap.add_argument("--device", default=None)
+    ap.add_argument("--observer-device", default=None, help="Use cpu to reduce CUDA memory")
+    ap.add_argument("--max-len", type=int, default=MAX_TOKENS)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--check", action="store_true", help="compare dtype vs float32-CPU on a few texts")
     args = ap.parse_args()
@@ -95,7 +97,8 @@ def main():
         m = AutoModelForCausalLM.from_pretrained(name, torch_dtype=dt).to(d).eval()
         return m
 
-    obs = load(args.base, dtype, dev)
+    observer_dev = args.observer_device or dev
+    obs = load(args.base, torch.float32 if observer_dev == "cpu" and dev != "cpu" else dtype, observer_dev)
     perf = load(args.inst, dtype, dev)
 
     rows = load_rows()
@@ -104,10 +107,10 @@ def main():
 
     @torch.no_grad()
     def score(text, mo, mp, d):
-        enc = tok(text, return_tensors="pt", truncation=True, max_length=MAX_TOKENS)
+        enc = tok(text, return_tensors="pt", truncation=True, max_length=args.max_len)
         ids = enc["input_ids"].to(d)
-        lo = mo(input_ids=ids).logits[0, :-1]
-        lpf = mp(input_ids=ids).logits[0, :-1]
+        lo = mo(input_ids=ids.to(observer_dev), use_cache=False).logits[0, :-1].to(device=d, dtype=dtype)
+        lpf = mp(input_ids=ids, use_cache=False).logits[0, :-1]
         return criteria(lo, lpf, ids[0, 1:]), ids.shape[1]
 
     if args.check:  # print criteria for a few texts under this dtype/device (run twice to compare)
@@ -121,7 +124,7 @@ def main():
     for i, r in enumerate(rows):
         c, n = score(r["text"], obs, perf, dev)
         if not all(math.isfinite(v) for v in c.values()):
-            print("NON-FINITE for", r["id"], c, flush=True)
+            raise ValueError(f"Non-finite scores for {r['id']}: {c}")
         out.append({"id": r["id"], **c})
         ntok.append(n)
         if dev == "mps" and i % 10 == 0:
@@ -142,9 +145,10 @@ def main():
     write_items(f"fastdetectgpt_{args.tag}", [{"id": o["id"], "score": o["fdg_base"]} for o in out])
     write_items(f"fastdetectgpt_{args.tag}_instref", [{"id": o["id"], "score": o["fdg_instref"]} for o in out])
     write_items(f"logppl_{args.tag}", [{"id": o["id"], "score": -o["logppl_base"]} for o in out])
-    meta = {"base": args.base, "inst": args.inst, "dtype": args.dtype, "device": dev, "n": len(out),
+    meta = {"base": args.base, "inst": args.inst, "dtype": args.dtype, "device": dev,
+            "observer_device": observer_dev, "max_len": args.max_len, "n": len(out),
             "runtime_s": round(dt, 1), "mean_tokens": sum(ntok) / len(ntok),
-            "frac_truncated": sum(n >= MAX_TOKENS for n in ntok) / len(ntok)}
+            "frac_truncated": sum(n >= args.max_len for n in ntok) / len(ntok)}
     (PREDS.parent / "raw" / f"zeroshot_{args.tag}.meta.json").write_text(json.dumps(meta, indent=1))
     print(meta)
 

@@ -11,8 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DET = Path(os.environ["DETECTION_DIR"]) if os.environ.get("DETECTION_DIR") else ROOT / "data" / "final" / "detection"
-PREDS = ROOT / "results" / "preds"
-ANALYSIS = ROOT / "results" / "analysis"
+RESULTS = Path(os.environ.get("DETECTION_RESULTS", ROOT / "results"))
+PREDS = RESULTS / "preds"
+ANALYSIS = RESULTS / "analysis"
 SPLITS = ["train", "val", "test", "human_extra"]
 SCORE_SPLITS = ["val", "test", "human_extra"]
 MAX_TOKENS = 512
@@ -39,6 +40,8 @@ def load_all():
 def load_rows(splits=SCORE_SPLITS):
     rows = []
     for s in splits:
+        if s == "human_extra" and os.environ.get("DETECTION_SKIP_EXTRA") == "1":
+            continue
         if (DET / f"{s}.jsonl").exists():
             rows += _load(DET / f"{s}.jsonl")
     return rows

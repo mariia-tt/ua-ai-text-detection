@@ -12,11 +12,9 @@
 Texts are never printed.
 """
 import argparse
-import copy
 import json
 import math
 import os
-import shutil
 import sys
 import random
 import time
@@ -28,7 +26,8 @@ from sklearn.metrics import f1_score, roc_auc_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
 ROOT = Path(__file__).resolve().parents[2]
-DET = Path(os.environ["DETECTION_DIR"]) if os.environ.get("DETECTION_DIR") else ROOT / "data" / "final" / "detection"
+DET = Path(os.environ.get("DETECTION_DIR", ROOT / "data/final/detection"))
+RESULTS = Path(os.environ.get("DETECTION_RESULTS", ROOT / "results"))
 
 
 def load(p):
@@ -58,13 +57,14 @@ def batches(rows, tok, bs, max_len, shuffle, rng=None):
 
 
 @torch.no_grad()
-def predict(model, rows, tok, bs, max_len, dev, weight=None):
+def predict(model, rows, tok, bs, max_len, dev, weight=None, precision=None):
     model.eval()
     out, losses = {}, []
     lossf = torch.nn.CrossEntropyLoss(weight=weight, reduction="sum")
     for chunk, enc, y in batches(rows, tok, bs, max_len, shuffle=False):
         enc = {k: v.to(dev) for k, v in enc.items()}
-        logits = model(**enc).logits.float()
+        with torch.autocast(dev.type, dtype=precision, enabled=precision is not None):
+            logits = model(**enc).logits.float()
         losses.append(lossf(logits, y.to(dev)).item())
         lp = torch.log_softmax(logits, -1).cpu()
         for r, l in zip(chunk, lp):
@@ -101,16 +101,24 @@ def main():
     ap.add_argument("--train_emb", action="store_true", help="also train word embeddings (default: frozen to save RAM)")
     ap.add_argument("--grad_ckpt", action="store_true", help="gradient checkpointing (less activation memory)")
     ap.add_argument("--device", default=None, help="force cuda/mps/cpu (cpu = predictable memory under a hard cap)")
+    ap.add_argument("--precision", choices=["fp32", "fp16", "bf16"], default="fp32")
     ap.add_argument("--infer_from", default=None, help="internal: skip training, score with the checkpoint in this dir")
     a = ap.parse_args()
 
     set_seed(a.seed)
     dev = torch.device(a.device) if a.device else torch.device(
         "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
+    if dev.type == "cuda" and not torch.cuda.is_available():
+        ap.error("CUDA unavailable in this PyTorch installation")
+    if a.precision != "fp32" and dev.type != "cuda":
+        ap.error("Mixed precision in this trainer requires CUDA")
+    if a.precision == "bf16" and not torch.cuda.is_bf16_supported():
+        ap.error("Use fp16 or fp32 on a GPU without bf16 support")
+    precision = {"fp32": None, "fp16": torch.float16, "bf16": torch.bfloat16}[a.precision]
     train = load(DET / "train.jsonl")
     val = load(DET / "val.jsonl")
     test = load(DET / "test.jsonl")
-    extra = load(DET / "human_extra.jsonl")
+    extra = [] if os.environ.get("DETECTION_SKIP_EXTRA") == "1" else load(DET / "human_extra.jsonl")
     if a.train_domains:
         doms = set(a.train_domains.split(","))
         train = [r for r in train if r["domain"] in doms]
@@ -122,16 +130,15 @@ def main():
     val_out = val
 
     if a.infer_from:  # scoring only: no class weights / model init needed
-        return infer(a, dev, val_out, test, extra)
+        return infer(a, dev, val_out, test, extra, precision)
     n_ai = sum(r["label"] == "ai" for r in train)
     n_h = len(train) - n_ai
+    if not n_ai or not n_h or len({r["label"] for r in val}) != 2 or not test:
+        ap.error("Train and validation need both classes and the test split cannot be empty")
     cw = torch.tensor([len(train) / (2 * n_h), len(train) / (2 * n_ai)], dtype=torch.float32)
     print(f"[{a.name}] device={dev} train={len(train)} (human={n_h}, ai={n_ai}) class_w={cw.tolist()}", flush=True)
 
-    if a.infer_from:
-        return infer(a, dev, val_out, test, extra)
-
-    tok = AutoTokenizer.from_pretrained(a.model)
+    tok = AutoTokenizer.from_pretrained(a.model, use_fast=a.model != "microsoft/mdeberta-v3-base")
     model = AutoModelForSequenceClassification.from_pretrained(a.model, num_labels=2).to(dev)
     if not a.train_emb:  # 250K-vocab embeddings = ~70% of XLM-R params; freezing saves ~3 GB of grads+Adam state
         model.get_input_embeddings().weight.requires_grad_(False)
@@ -150,6 +157,7 @@ def main():
     total = steps_per_epoch * a.epochs
     sch = get_linear_schedule_with_warmup(opt, int(a.warmup * total), total)
     lossf = torch.nn.CrossEntropyLoss(weight=cw.to(dev))
+    scaler = torch.amp.GradScaler("cuda", enabled=precision == torch.float16)
     rng = random.Random(a.seed)
 
     log = {"name": a.name, "model": a.model, "args": vars(a), "device": str(dev), "class_weights": cw.tolist(),
@@ -164,15 +172,20 @@ def main():
         opt.zero_grad()
         for step, (_, enc, y) in enumerate(batches(train, tok, a.bs, a.max_len, True, rng), 1):
             enc = {k: v.to(dev) for k, v in enc.items()}
-            logits = model(**enc).logits.float()
-            loss = lossf(logits, y.to(dev))
-            (loss / a.accum).backward()
+            with torch.autocast(dev.type, dtype=precision, enabled=precision is not None):
+                logits = model(**enc).logits.float()
+                loss = lossf(logits, y.to(dev))
+            scaler.scale(loss / a.accum).backward()
             tr_loss += loss.item()
             nb += 1
             if step % a.accum == 0 or step * a.bs >= len(train):
+                scaler.unscale_(opt)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-                opt.step()
-                sch.step()
+                previous_scale = scaler.get_scale()
+                scaler.step(opt)
+                scaler.update()
+                if scaler.get_scale() >= previous_scale:
+                    sch.step()
                 opt.zero_grad()
                 if dev.type == "mps":
                     torch.mps.empty_cache()
@@ -182,7 +195,7 @@ def main():
         opt.zero_grad(set_to_none=True)
         if dev.type == "mps":
             torch.mps.empty_cache()
-        vp, vloss = predict(model, val, tok, a.bs, a.max_len, dev, cw.to(dev))
+        vp, vloss = predict(model, val, tok, a.bs, a.max_len, dev, cw.to(dev), precision)
         vm = val_metrics(val, vp)
         rec = {"epoch": ep, "train_loss": tr_loss / nb, "val_loss": vloss, **{f"val_{k}": v for k, v in vm.items()},
                "epoch_train_sec": round(train_time, 1), "epoch_total_sec": round(time.time() - te, 1)}
@@ -200,18 +213,23 @@ def main():
             torch.mps.empty_cache()
     log["train_wall_sec"] = round(time.time() - t0, 1)
     log["best_epoch"] = best
+    if dev.type == "cuda":
+        log["peak_cuda_allocated_bytes"] = torch.cuda.max_memory_allocated(dev)
+        log["peak_cuda_reserved_bytes"] = torch.cuda.max_memory_reserved(dev)
     # Final scoring runs in a FRESH process (os.execv): on MPS the training process never gives memory back
     # to the OS, and save_pretrained() makes a full extra copy -> both pushed the footprint over the 5 GB cap.
     # The best trainable weights are already on disk (ckpt); the fresh process = base model + these weights.
-    (ROOT / "results" / "analysis" / f"{a.name}_training.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
+    analysis = RESULTS / "analysis"
+    analysis.mkdir(parents=True, exist_ok=True)
+    (analysis / f"{a.name}_training.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
     print(f"[{a.name}] best_epoch={best} train_wall={log['train_wall_sec']}s -> {ckpt}; scoring in fresh process", flush=True)
     sys.stdout.flush()
     os.execv(sys.executable, [sys.executable, "-I", str(Path(__file__).resolve()), *sys.argv[1:], "--infer_from", str(ckpt)])
 
 
-def infer(a, dev, val_out, test, extra):
+def infer(a, dev, val_out, test, extra, precision):
     d = Path(a.infer_from)
-    tok = AutoTokenizer.from_pretrained(a.model)
+    tok = AutoTokenizer.from_pretrained(a.model, use_fast=a.model != "microsoft/mdeberta-v3-base")
     model = AutoModelForSequenceClassification.from_pretrained(a.model, num_labels=2)
     missing, unexpected = model.load_state_dict(torch.load(d, map_location="cpu"), strict=False)
     assert not unexpected, unexpected
@@ -222,15 +240,17 @@ def infer(a, dev, val_out, test, extra):
     for rows in (val_out, test, extra):
         if not rows:
             continue
-        p, _ = predict(model, rows, tok, a.bs, a.max_len, dev)
+        p, _ = predict(model, rows, tok, a.bs, a.max_len, dev, precision=precision)
         preds.update(p)
         if dev.type == "mps":
             torch.mps.empty_cache()
-    out = ROOT / "results" / "preds" / f"{a.name}.jsonl"
+    out = RESULTS / "preds" / f"{a.name}.jsonl"
+    out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         for i, p in preds.items():
             f.write(json.dumps({"id": i, **p}) + "\n")
-    lp = ROOT / "results" / "analysis" / f"{a.name}_training.json"
+    lp = RESULTS / "analysis" / f"{a.name}_training.json"
+    lp.parent.mkdir(parents=True, exist_ok=True)
     log = json.loads(lp.read_text()) if lp.exists() else {}
     log["inference_sec"] = round(time.time() - ti, 1)
     lp.write_text(json.dumps(log, indent=1), encoding="utf-8")

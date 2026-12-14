@@ -14,6 +14,7 @@ FPR on human texts by domain (test humans + human_extra), ECE (if probs), 95% bo
 Writes results/metrics/<detector>.json
 """
 import json
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -22,8 +23,8 @@ import numpy as np
 from sklearn.metrics import f1_score, precision_recall_fscore_support, roc_auc_score, roc_curve
 
 ROOT = Path(__file__).resolve().parents[1]
-DET = ROOT / "data" / "final" / "detection"
-OUT = ROOT / "results" / "metrics"
+DET = Path(os.environ.get("DETECTION_DIR", ROOT / "data/final/detection"))
+OUT = Path(os.environ.get("DETECTION_RESULTS", ROOT / "results")) / "metrics"
 LEN_BUCKETS = [(0, 200), (200, 300), (300, 600)]
 N_BOOT = 1000
 

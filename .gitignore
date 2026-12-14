@@ -24,3 +24,8 @@ scripts/mamay/out/
 scripts/mamay/backup_*/
 scripts/mamay/pool_a.jsonl
 scripts/mamay/pool_b.jsonl
+
+# External data, local demo models and final experiment outputs
+data/final_inputs/
+results/final_local/
+/name-that-llm/
