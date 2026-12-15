@@ -2,20 +2,17 @@
 
 Train on train, tune (analyzer, ngram_range, C) on val by AUROC (tie-break: log-loss),
 refit best config on train only, predict val/test/human_extra.
-    .venv/bin/python -I scripts/detectors/tfidf_char_lr.py
+    python -m scripts.detectors.tfidf_char_lr
 """
 import json
-import sys
 from itertools import product
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss, roc_auc_score
 
-from common import ANALYSIS, load_all, platt_on_val, run_metrics, write_preds
+from scripts.detectors.common import ANALYSIS, load_all, platt_on_val, run_metrics, write_preds
 
 NAME = "tfidf_char_lr"
 D = load_all()

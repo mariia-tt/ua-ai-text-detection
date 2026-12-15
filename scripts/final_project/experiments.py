@@ -10,7 +10,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 
-from scripts.metrics import best_threshold, bootstrap, core
+from scripts.evaluation.metrics import best_threshold, bootstrap, core
 from .data import (
     DETECTION, ROOT, SPLITS, benchmark_splits, checked_generated, digest, kaggle_rows,
     read_jsonl, thesis_rows, write_json,

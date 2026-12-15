@@ -15,7 +15,7 @@
 | H1 | на UA детектори гірші, ніж на EN | ⏳ англійської частини ще немає |
 | H2 | few-shot імітація стилю знижує якість детекції | ◐ частково: значущо (парний bootstrap) для XLM-R, ukr-roberta, bibbbu, Haiku (−0.08…−0.16), слабко для стилометрії і Sonnet (−0.02…−0.03), немає для TF-IDF і zero-shot методів (розд. 5.2) |
 | H3 | fine-tune добре in-distribution, але падає на новому домені чи генераторі; zero-shot методи стабільніші, але слабші | ✔ підтверджено: на новому генераторі (MamayLM) AUROC падає з 0.93–1.00 до 0.77–0.88 (усі падіння значущі, CI різниці не містить 0), а Binoculars навіть значущо кращий (+0.11) (розд. 6.4); на небаченому домені TF-IDF дає 0.82–0.96 (розд. 6.3) |
-| H4 | частина успіху пояснюється часовим зсувом | ⚠ є прямий сигнал (розд. 6.1), окремого тесту ще немає |
+| H4 | частина успіху пояснюється часовим зсувом | є прямий сигнал (розд. 6.1), окремого тесту ще немає |
 
 ## 2. Дані
 
@@ -76,9 +76,9 @@
 | fine-tune | ukr-roberta-base (youscan) | лише 1 епоха, ембединги заморожені (див. розд. 7) |
 | LLM-judge | Claude Haiku, Claude Sonnet | сліпа розмітка: людина / AI, впевненість 0–100 і ключові ознаки; лише test |
 
-Як рахуються метрики (`scripts/metrics.py`):
+Як рахуються метрики (`scripts/evaluation/metrics.py`):
 - AUROC, macro-F1, precision і recall для класу AI;
-- TPR при FPR 1% і 5% (поріг на 1243 людських текстах: test + human_extra, `scripts/robustness_stats.py`), ECE;
+- TPR при FPR 1% і 5% (поріг на 1243 людських текстах: test + human_extra, `scripts/evaluation/robustness_stats.py`), ECE;
 - 95% довірчі інтервали: bootstrap на 1000 вибірок з групуванням за парами; для парних порівнянь (few-shot проти zero-shot, Claude проти MamayLM) парний bootstrap на 2000 вибірок, з поправкою Holm;
 - зрізи за доменом, режимом і довжиною тексту.
 
@@ -261,13 +261,13 @@ LLM-judge Sonnet серед ознак AI найчастіше називає «
 
 ### 6.4. Другий генератор: MamayLM (E2, leave-one-generator-out)
 
-**Дані.** Колега згенерував 399 текстів моделлю `MamayLM-Gemma-3-27B-IT-v2.0` (`data/mamay/`, деталі в `data/mamay/README.md`). Генерували лише для news і fiction, в обох режимах, з **тими самими промптами**: та сама тема, цільова довжина і ті самі 3 few-shot приклади, що й у Claude. Отже, пара Claude / MamayLM для однієї цілі відрізняється лише генератором. Тексти MamayLM потрапили в ті самі train/val/test, що й їхні пари (`scripts/make_mamay_splits.py`): 239 / 80 / 80.
+**Дані.** Колега згенерував 399 текстів моделлю `MamayLM-Gemma-3-27B-IT-v2.0` (`data/mamay/`, деталі в `data/mamay/README.md`). Генерували лише для news і fiction, в обох режимах, з **тими самими промптами**: та сама тема, цільова довжина і ті самі 3 few-shot приклади, що й у Claude. Отже, пара Claude / MamayLM для однієї цілі відрізняється лише генератором. Тексти MamayLM потрапили в ті самі train/val/test, що й їхні пари (`scripts/data/make_mamay_splits.py`): 239 / 80 / 80.
 
 Відмінності від Claude:
 - MamayLM гірше тримає довжину: у межах ±15% лише 60% news zero-shot і 65% fiction few-shot (у Claude 100%);
 - роки «202x» трапляються у 13% текстів MamayLM, у 4% Claude і в 1.5% людських текстів цих доменів.
 
-**Тест:** 40 людських текстів (news+fiction), 80 Claude, 80 MamayLM. Скрипт: `scripts/eval_cross_generator.py`, результати в `results/analysis/cross_generator.json`.
+**Тест:** 40 людських текстів (news+fiction), 80 Claude, 80 MamayLM. Скрипт: `scripts/evaluation/eval_cross_generator.py`, результати в `results/analysis/cross_generator.json`.
 
 **A. Детектор навчається на одному генераторі, тестується на обох (AUROC):**
 
@@ -326,14 +326,14 @@ Recall і FPR тут пораховано з порогом, підібрани�
 3. **Fine-tune обмежений пам'яттю.** Усе рахувалось на Mac M1 16 ГБ з жорстким лімітом 5 ГБ на задачу:
    - в обох енкодерах ембединги заморожені;
    - XLM-R зупинено в 4-й епосі, тому взято найкращу епоху з 1–3 за val, тобто 3-тю;
-   - **ukr-roberta тренувалась лише 1 епоху.** Її результат, найімовірніше, занижений. Повні 4 епохи займуть ~10 хв на GPU в Colab (`INSTRUCTIONS_RUN.md`).
+   - **ukr-roberta тренувалась лише 1 епоху.** Її результат, найімовірніше, занижений. Повні 4 епохи займуть ~10 хв на GPU в Colab (`docs/interim_gpu_run.md`).
 4. **Zero-shot методи на малій моделі.** Qwen2.5-0.5B погано знає українську. Для чесного порівняння потрібна більша або україномовна LM (MamayLM, Qwen2.5-7B).
 5. **Неузгоджені пари в court.** У 11 зі 100 пар zero-shot і few-shot версії описують різні правопорушення, бо тему визначали за евристикою «тип справи». Ці пари позначені `pair_consistent=false` і виключені з парних тестів якості.
 6. **Дрібні артефакти генерації:**
-   - окремі агенти вручну правили 1–2 слова (описки, русизми, імена). За їхніми звітами це 5 батчів, 58 AI-текстів; у даних вони позначені `possibly_edited=true` і `edit_batch` (`scripts/add_edit_flags.py`). Агенти повідомляли про правки на рівні батчу, тому позначено весь батч, і це нижня межа. Якщо прибрати 12 позначених текстів із test, AUROC змінюється не більше ніж на 0.006 у будь-якого детектора (`results/robustness_tables.md`, S5);
+   - окремі агенти вручну правили 1–2 слова (описки, русизми, імена). За їхніми звітами це 5 батчів, 58 AI-текстів; у даних вони позначені `possibly_edited=true` і `edit_batch` (`scripts/data/add_edit_flags.py`). Агенти повідомляли про правки на рівні батчу, тому позначено весь батч, і це нижня межа. Якщо прибрати 12 позначених текстів із test, AUROC змінюється не більше ніж на 0.006 у будь-якого детектора (`results/robustness_tables.md`, S5);
    - у Вікіпедії факти про маловідомих людей вигадані;
    - ліцензію Brown-UK ще не перевірено.
-7. **Розмір тесту.** 240 текстів, тому різниці меншого порядку, ніж ±0.03 AUROC, у межах шуму (див. CI). Парні порівняння (few-shot проти zero-shot, Claude проти MamayLM) рахуються парним bootstrap і чутливіші (`scripts/robustness_stats.py`).
+7. **Розмір тесту.** 240 текстів, тому різниці меншого порядку, ніж ±0.03 AUROC, у межах шуму (див. CI). Парні порівняння (few-shot проти zero-shot, Claude проти MamayLM) рахуються парним bootstrap і чутливіші (`scripts/evaluation/robustness_stats.py`).
 
 ## 8. Наступні кроки
 
@@ -342,7 +342,7 @@ Recall і FPR тут пораховано з порогом, підібрани�
    - MamayLM для wikipedia і court;
    - третій генератор (Gemini, Llama або Qwen), щоб перевірити детектор, навчений на двох генераторах, на невідомому третьому;
    - LLM-judge на текстах MamayLM.
-3. **Leave-one-domain-out** для XLM-R; команда вже готова (`INSTRUCTIONS_RUN.md`, крок 3б).
+3. **Leave-one-domain-out** для XLM-R; команда вже готова (`docs/interim_gpu_run.md`, крок 3б).
 4. **Тест на часовий зсув (H4):** людські тексти 2023+ і маскування дат і чисел.
 5. **Rewriting / paraphrase** як ще один режим генерації.
 6. **Human evaluation** (блок C).
@@ -352,12 +352,12 @@ Recall і FPR тут пораховано з порогом, підібрани�
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-# дані: data/final/ вже є в репозиторії; збір з нуля — scripts/collect_*.py
-.venv/bin/python -I scripts/make_detection_splits.py
-.venv/bin/python -I scripts/detectors/tfidf_char_lr.py
-.venv/bin/python -I scripts/detectors/stylo_lgbm.py
-.venv/bin/python -I scripts/run_limited.py --cap-gb 5      # zero-shot, HF, fine-tune по черзі з лімітом пам'яті
-.venv/bin/python -I scripts/make_report_tables.py          # таблиці -> results/report_tables.md, results/summary_all.csv
+# дані: data/final/ вже є в репозиторії; збір з нуля — scripts/data/collect_*.py
+.venv/bin/python -m scripts.data.make_detection_splits
+.venv/bin/python -m scripts.detectors.tfidf_char_lr
+.venv/bin/python -m scripts.detectors.stylo_lgbm
+.venv/bin/python -m scripts.detectors.run_limited --cap-gb 5      # zero-shot, HF, fine-tune по черзі з лімітом пам'яті
+.venv/bin/python -m scripts.evaluation.make_report_tables          # таблиці -> results/report_tables.md, results/summary_all.csv
 ```
 
 Усі числа в цьому звіті беруться з `results/metrics/*.json`, а зведена таблиця лежить у `results/summary_all.csv`.
@@ -365,6 +365,6 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Статистичні перевірки (парний bootstrap для H2, CI для MamayLM, TPR на великому пулі людських текстів, знак оцінки, чутливість до ручних правок):
 
 ```bash
-.venv/bin/python -I scripts/add_edit_flags.py     # прапорець possibly_edited у даних
-.venv/bin/python -I scripts/robustness_stats.py   # -> results/robustness_tables.md, results/analysis/robustness_stats.json (~2.5 хв, <0.5 ГБ)
+.venv/bin/python -m scripts.data.add_edit_flags     # прапорець possibly_edited у даних
+.venv/bin/python -m scripts.evaluation.robustness_stats   # -> results/robustness_tables.md, results/analysis/robustness_stats.json (~2.5 хв, <0.5 ГБ)
 ```

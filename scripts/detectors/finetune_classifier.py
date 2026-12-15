@@ -1,6 +1,6 @@
 """Fine-tune a transformer encoder as a binary AI-text detector (human=0, ai=1).
 
-    .venv/bin/python -I scripts/detectors/finetune_classifier.py --model FacebookAI/xlm-roberta-base --name xlmr_base
+    python -m scripts.detectors.finetune_classifier --model FacebookAI/xlm-roberta-base --name xlmr_base
 
 - trains on data/final/detection/train.jsonl (optionally restricted to some domains, for LODO probes)
 - class imbalance (240 human / 480 AI) handled with inverse-frequency class weights in the CE loss
@@ -224,7 +224,7 @@ def main():
     (analysis / f"{a.name}_training.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
     print(f"[{a.name}] best_epoch={best} train_wall={log['train_wall_sec']}s -> {ckpt}; scoring in fresh process", flush=True)
     sys.stdout.flush()
-    os.execv(sys.executable, [sys.executable, "-I", str(Path(__file__).resolve()), *sys.argv[1:], "--infer_from", str(ckpt)])
+    os.execv(sys.executable, [sys.executable, "-m", "scripts.detectors.finetune_classifier", *sys.argv[1:], "--infer_from", str(ckpt)])
 
 
 def load_checkpoint(model_id, checkpoint, dev, *, require_all=False):

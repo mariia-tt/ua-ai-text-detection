@@ -13,7 +13,7 @@
 
 - Модель: `qwen3.5:9b` (Q4_K_M) локально через Ollama, `think: false`, temperature 0.8, top_p 0.95, num_ctx 6144, max tokens = ціль × 3 + 200. Seed записаний у кожному рядку.
 - Промпти ті самі, що для Claude і MamayLM (`data/prompts/`): лише user-повідомлення, ті самі приклади з `pool_A`.
-- Перевірки ті самі, що в `scripts/mamay/gen.py` (`find_problems`, копія в `scripts/final_project/gen_checks.py`): довжина ±30%, мова, російські літери, мета-фрази, markdown, заголовок, відхід від теми, збіг 8+ слів з ціллю чи прикладами. До 3 спроб за прогін; було 3 прогони.
+- Перевірки ті самі, що в `scripts/generation/mamay/gen.py` (`find_problems`, копія в `scripts/final_project/gen_checks.py`): довжина ±30%, мова, російські літери, мета-фрази, markdown, заголовок, відхід від теми, збіг 8+ слів з ціллю чи прикладами. До 3 спроб за прогін; було 3 прогони.
 - Команда: `python -m scripts.final_project.generate --backend ollama --model qwen3.5:9b --tag qwen35_9b --output data/final_inputs/qwen.jsonl` (налаштування в `config.json`).
 
 ## Обмеження

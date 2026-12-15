@@ -7,9 +7,9 @@ Source: Unified State Register of Court Decisions (ЄДРСР) open data.
     fetched politely (1 request / ~0.8 s), cached in data/sources/court/rtf/
 
 Steps:
-  python scripts/collect_court.py sample     -> data/sources/court/sample.csv
-  python scripts/collect_court.py download   -> data/sources/court/rtf/*.rtf
-  python scripts/collect_court.py extract    -> data/raw/court.jsonl
+  python -m scripts.data.collect_court sample     -> data/sources/court/sample.csv
+  python -m scripts.data.collect_court download   -> data/sources/court/rtf/*.rtf
+  python -m scripts.data.collect_court extract    -> data/raw/court.jsonl
 
 Texts are already depersonalized in the register (ОСОБА_1 etc.) and are kept as is.
 """
@@ -26,7 +26,7 @@ import pandas as pd
 import requests
 from striprtf.striprtf import rtf_to_text
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "data", "sources", "court")
 META_DIR = os.path.join(SRC, "edrsr_meta")
 RTF_DIR = os.path.join(SRC, "rtf")

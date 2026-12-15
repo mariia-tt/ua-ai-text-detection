@@ -4,7 +4,7 @@ L2-normalised chunk embeddings (re-normalised). Output: results/quality/emb_e5.n
 import json, os, numpy as np, torch
 from transformers import AutoTokenizer, AutoModel
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 MODEL = "intfloat/multilingual-e5-small"
 OUT = os.path.join(ROOT, "results/quality/emb_e5.npz")
 

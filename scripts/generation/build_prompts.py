@@ -9,7 +9,7 @@ Few-shot: k=3 examples drawn from Pool A of the same domain, per-target seed
 (seed = f"{SEED}-{target_id}") -> reproducible and different per request.
 Zero-shot and few-shot share the same target/topic/N, so they differ only by the examples block.
 
-Usage: python build_prompts.py [--pilot] [domains...]
+Usage: python -m scripts.generation.build_prompts [--pilot] [domains...]
 Output: data/prompts/{domain}_{mode}.jsonl
 """
 import json
@@ -17,7 +17,7 @@ import random
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SPLITS = ROOT / "data" / "splits"
 TOPICS = ROOT / "data" / "topics"
 OUT = ROOT / "data" / "prompts"

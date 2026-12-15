@@ -2,21 +2,18 @@
 
 Train on train, small grid over LGBM params tuned on val AUROC (tie-break log-loss),
 refit best on train only, predict val/test/human_extra.
-    .venv/bin/python -I scripts/detectors/stylo_lgbm.py
+    python -m scripts.detectors.stylo_lgbm
 """
 import json
-import sys
 from itertools import product
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 from sklearn.metrics import log_loss, roc_auc_score
 
-from common import ANALYSIS, load_all, run_metrics, write_preds
-from stylo_features import featurize
+from scripts.detectors.common import ANALYSIS, load_all, run_metrics, write_preds
+from scripts.detectors.stylo_features import featurize
 
 NAME = "stylo_lgbm"
 D = load_all()

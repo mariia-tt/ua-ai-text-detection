@@ -2,20 +2,17 @@
 
 score = prob = softmax(logits)[ai_index]   (higher = more AI)
 
-Usage: python -I scripts/detectors/hf_classifier.py --model <hf_id> --name hf_<short> --ai-index 1 [--max-len 512]
+Usage: python -m scripts.detectors.hf_classifier --model <hf_id> --name hf_<short> --ai-index 1 [--max-len 512]
 """
 import argparse
 import json
-import sys
 import time
-from pathlib import Path
 
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import MAX_TOKENS, PREDS, load_rows, pick_device, write_items  # noqa: E402
+from scripts.detectors.common import MAX_TOKENS, PREDS, load_rows, pick_device, write_items
 
-from transformers import AutoModelForSequenceClassification, AutoTokenizer  # noqa: E402
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 SANITY = [  # (expected, text) tiny English sanity probe for the label mapping (not part of evaluation)
     ("human", "lol idk, i just left it overnight and it kinda worked?? no clue why tbh"),

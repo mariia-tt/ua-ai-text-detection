@@ -125,7 +125,7 @@ def run(args):
         raise ValueError("Use letters, digits, dashes or underscores for --tag")
     config_file = args.output.with_suffix(args.output.suffix + ".config.json")
     config = {"model": args.model, "backend": args.backend, "tag": args.tag, "mode": args.mode,
-              "checks": "scripts/mamay/gen.py find_problems, length +-30%" if args.mode == "original" else "basic"}
+              "checks": "scripts/generation/mamay/gen.py find_problems, length +-30%" if args.mode == "original" else "basic"}
     planned = []
     counts = Counter()
     for task in sorted(tasks(args), key=lambda task: (task[2], task[3], task[4], digest(task[1]))):
@@ -164,7 +164,7 @@ def run(args):
         human_text = {r["pair_id"]: r["text"] for rows in base.values() for r in rows if r["label"] == "human"}
         examples = {r["id"]: r["text"] for r in read_jsonl(ROOT / "data/final/pool_A_examples.jsonl")}
     rejected_log = args.output.with_suffix(".rejected.jsonl")
-    # Like scripts/mamay/gen.py: a rerun continues the attempt numbers, so it tries new seeds
+    # Like scripts/generation/mamay/gen.py: a rerun continues the attempt numbers, so it tries new seeds
     last_attempt = Counter()
     for r in (read_jsonl(rejected_log) if rejected_log.exists() else []):
         last_attempt[r["id"]] = max(last_attempt[r["id"]], r["attempt"] + 1)

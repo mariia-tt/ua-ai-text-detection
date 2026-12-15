@@ -1,12 +1,11 @@
-"""Shared helpers for detector scripts: load splits, write prediction files, run metrics.
+"""Shared helpers for the detector scripts: load splits, write prediction files, run metrics.
 
-NOTE: reconstructed after an accidental overwrite; API used by tfidf_char_lr.py
-(ANALYSIS, load_all, run_metrics, write_preds(name, frames)) plus helpers used by the
-zero-shot / HF detector scripts (load_rows, write_items, pick_device, MAX_TOKENS).
+Trainable detectors use load_all / write_preds / run_metrics; the zero-shot and HF scripts use
+load_rows / write_items / pick_device. DETECTION_DIR and DETECTION_RESULTS override the default
+input and output folders (used for the MamayLM split and the GPU runs).
 """
 import json
 import os
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,8 +70,7 @@ def write_items(name, items):
 
 
 def run_metrics(path):
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import metrics
+    from scripts.evaluation import metrics
     return metrics.evaluate(path)
 
 

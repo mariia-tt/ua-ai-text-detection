@@ -1,4 +1,4 @@
-"""Output checks of the MamayLM generation (scripts/mamay/gen.py), copied unchanged so that every extra
+"""Output checks of the MamayLM generation (scripts/generation/mamay/gen.py), copied unchanged so that every extra
 generator is filtered exactly like MamayLM. gen.py itself cannot be imported here: it needs openai and dotenv."""
 import re
 

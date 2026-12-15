@@ -1,5 +1,7 @@
 # Як дозапустити детектори (інструкція для того, хто запускатиме)
 
+> Інструкція проміжного етапу. Актуальні команди для GPU: [final_run.md](final_run.md).
+
 Проєкт: детекція AI-текстів українською. Датасет уже готовий, частину детекторів уже пораховано.
 Лишилося запустити **3 речі, яким потрібна відеокарта або багато пам'яті**. На ноутбуці авторки (Mac M1, 16 ГБ)
 вони не влізли разом: система зупинилась через нестачу пам'яті.
@@ -31,7 +33,7 @@
 | 3б | (необов'язково) leave-one-domain-out для XLM-R | те саме | ~30 хв |
 
 Кожен скрипт пише передбачення в `results/preds/<назва>.jsonl`, після чого запускається
-`scripts/metrics.py`, який рахує всі метрики і пише `results/metrics/<назва>.json`.
+`scripts/evaluation/metrics.py`, який рахує всі метрики і пише `results/metrics/<назва>.json`.
 
 ---
 
@@ -81,7 +83,7 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 ## 4. Крок 1: Binoculars і Fast-DetectGPT
 
 ```bash
-.venv/bin/python -I scripts/detectors/zeroshot_lm.py \
+.venv/bin/python -m scripts.detectors.zeroshot_lm \
     --base Qwen/Qwen2.5-0.5B --inst Qwen/Qwen2.5-0.5B-Instruct \
     --tag qwen2.5-0.5b --dtype bfloat16
 ```
@@ -93,7 +95,7 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 Він створює 4 файли передбачень. Порахувати метрики:
 
 ```bash
-.venv/bin/python -I scripts/metrics.py \
+.venv/bin/python -m scripts.evaluation.metrics \
     results/preds/binoculars_qwen2.5-0.5b.jsonl \
     results/preds/fastdetectgpt_qwen2.5-0.5b.jsonl \
     results/preds/fastdetectgpt_qwen2.5-0.5b_instref.jsonl \
@@ -108,7 +110,7 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 **2.1. Мультимовний детектор (XLM-R):**
 
 ```bash
-.venv/bin/python -I scripts/detectors/hf_classifier.py \
+.venv/bin/python -m scripts.detectors.hf_classifier \
     --model bibbbu/multilingual-ai-human-detector_xlm-roberta-base \
     --name hf_bibbbu_xlmr --ai-index 1
 ```
@@ -123,7 +125,7 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 **2.2. Англійський детектор ChatGPT (для порівняння, він не для української):**
 
 ```bash
-.venv/bin/python -I scripts/detectors/hf_classifier.py \
+.venv/bin/python -m scripts.detectors.hf_classifier \
     --model Hello-SimpleAI/chatgpt-detector-roberta \
     --name hf_chatgpt_roberta_en --ai-index 1
 ```
@@ -133,7 +135,7 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 **Метрики:**
 
 ```bash
-.venv/bin/python -I scripts/metrics.py results/preds/hf_bibbbu_xlmr.jsonl results/preds/hf_chatgpt_roberta_en.jsonl
+.venv/bin/python -m scripts.evaluation.metrics results/preds/hf_bibbbu_xlmr.jsonl results/preds/hf_chatgpt_roberta_en.jsonl
 ```
 
 ## 6. Крок 3: fine-tune
@@ -143,7 +145,7 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 **3.1. XLM-R-base**
 
 ```bash
-.venv/bin/python -I scripts/detectors/finetune_classifier.py \
+.venv/bin/python -m scripts.detectors.finetune_classifier \
     --model FacebookAI/xlm-roberta-base --name xlmr_base \
     --epochs 4 --bs 8 --accum 2 --train_emb
 ```
@@ -154,7 +156,7 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 **3.2. Український RoBERTa**
 
 ```bash
-.venv/bin/python -I scripts/detectors/finetune_classifier.py \
+.venv/bin/python -m scripts.detectors.finetune_classifier \
     --model youscan/ukr-roberta-base --name ukr_roberta_base \
     --epochs 4 --bs 8 --accum 2 --train_emb
 ```
@@ -162,7 +164,7 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 **Метрики:**
 
 ```bash
-.venv/bin/python -I scripts/metrics.py results/preds/xlmr_base.jsonl results/preds/ukr_roberta_base.jsonl
+.venv/bin/python -m scripts.evaluation.metrics results/preds/xlmr_base.jsonl results/preds/ukr_roberta_base.jsonl
 ```
 
 Що варто перевірити в логах:
@@ -176,11 +178,11 @@ XLM-R займе ~45 хв. Скрипти самі виберуть `mps`.
 ```bash
 for d in news fiction wikipedia court; do
   others=$(echo news,fiction,wikipedia,court | tr ',' '\n' | grep -v "^$d$" | paste -sd, -)
-  .venv/bin/python -I scripts/detectors/finetune_classifier.py \
+  .venv/bin/python -m scripts.detectors.finetune_classifier \
       --model FacebookAI/xlm-roberta-base --name xlmr_base_lodo_$d \
       --train_domains $others --test_domain $d \
       --epochs 3 --bs 8 --accum 2 --train_emb --no-save
-  .venv/bin/python -I scripts/metrics.py results/preds/xlmr_base_lodo_$d.jsonl
+  .venv/bin/python -m scripts.evaluation.metrics results/preds/xlmr_base_lodo_$d.jsonl
 done
 ```
 

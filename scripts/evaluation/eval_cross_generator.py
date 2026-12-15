@@ -12,7 +12,6 @@ Also: MamayLM subset with len_ok_15 (length within ±15%), by mode.
 Writes results/analysis/cross_generator.json and results/cross_generator_tables.md
 """
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -20,9 +19,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts" / "detectors"))
-from stylo_features import featurize  # noqa: E402
+from scripts.detectors.stylo_features import featurize
+
+ROOT = Path(__file__).resolve().parents[2]
 
 DET, DETM = ROOT / "data" / "final" / "detection", ROOT / "data" / "final" / "detection_mamay"
 DOMS = {"news", "fiction"}

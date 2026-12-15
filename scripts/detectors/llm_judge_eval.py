@@ -5,7 +5,7 @@ score = P(AI) = confidence/100 if label == "ai" else 1 - confidence/100
 Judges only scored the TEST split (blinded ids, see data/judge/key.json), so the threshold is the
 fixed 0.5 (= the judge's own label).
 
-Usage: python scripts/detectors/llm_judge_eval.py [judge ...]   (default: every judge found)
+Usage: python -m scripts.detectors.llm_judge_eval [judge ...]   (default: every judge found)
 """
 import glob
 import json
@@ -13,9 +13,9 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from scripts.evaluation import metrics
+
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-import metrics  # noqa: E402
 
 KEY = json.loads((ROOT / "data" / "judge" / "key.json").read_text())
 

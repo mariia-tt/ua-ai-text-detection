@@ -1,4 +1,4 @@
-# Статистична перевірка результатів (`scripts/robustness_stats.py`)
+# Статистична перевірка результатів (`scripts/evaluation/robustness_stats.py`)
 
 Bootstrap: 2000 вибірок, одиниця = `pair_id`, стратифіковано за доменом.
 

@@ -16,7 +16,7 @@
 | HF Hello-SimpleAI ChatGPT detector (EN) | готовий | **0.516** [0.44–0.59] | 0.518 | 0.68 | 0.61 | 0.00 | 0.01 | 0.56 | 0.67 |
 | Log-perplexity (Qwen2.5-0.5B) | zero-shot | **0.445** [0.39–0.49] | 0.534 | 0.69 | 0.80 | 0.00 | 0.00 | 0.72 | – |
 
-‡ Поріг на 1243 людських текстах (test + human_extra), `scripts/robustness_stats.py`. † Лише 80 людських текстів test: «1% FPR» = нуль хибних спрацювань.
+‡ Поріг на 1243 людських текстах (test + human_extra), `scripts/evaluation/robustness_stats.py`. † Лише 80 людських текстів test: «1% FPR» = нуль хибних спрацювань.
 
 ### Таблиця 2. AUROC за режимом генерації (H2)
 

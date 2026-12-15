@@ -3,7 +3,7 @@
 - PYTORCH_MPS_HIGH_WATERMARK_RATIO caps the MPS allocator (OOM error instead of system swap-death).
 - A watchdog polls the real macOS footprint (`footprint -p`, includes Metal/MPS memory) of the job's
   process tree every 3 s and kills the job if it exceeds the cap. Then the next job starts.
-Usage: .venv/bin/python -I scripts/run_limited.py [--cap-gb 5] [--only name1,name2]
+Usage: python -m scripts.detectors.run_limited [--cap-gb 5] [--only name1,name2]
 Log: results/analysis/run_limited.log
 """
 import argparse
@@ -16,39 +16,39 @@ from pathlib import Path
 
 import psutil
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PY = sys.executable
-D = "scripts/detectors/"
+D = "scripts.detectors."
 JOBS = [
-    ("zeroshot_qwen", [D + "zeroshot_lm.py", "--base", "Qwen/Qwen2.5-0.5B", "--inst", "Qwen/Qwen2.5-0.5B-Instruct",
+    ("zeroshot_qwen", [D + "zeroshot_lm", "--base", "Qwen/Qwen2.5-0.5B", "--inst", "Qwen/Qwen2.5-0.5B-Instruct",
                        "--tag", "qwen2.5-0.5b", "--dtype", "float16"],
      ["binoculars_qwen2.5-0.5b", "fastdetectgpt_qwen2.5-0.5b", "fastdetectgpt_qwen2.5-0.5b_instref", "logppl_qwen2.5-0.5b"]),
-    ("hf_bibbbu", [D + "hf_classifier.py", "--model", "bibbbu/multilingual-ai-human-detector_xlm-roberta-base",
+    ("hf_bibbbu", [D + "hf_classifier", "--model", "bibbbu/multilingual-ai-human-detector_xlm-roberta-base",
                    "--name", "hf_bibbbu_xlmr", "--ai-index", "1", "--bs", "4"], ["hf_bibbbu_xlmr"]),
-    ("hf_chatgpt_en", [D + "hf_classifier.py", "--model", "Hello-SimpleAI/chatgpt-detector-roberta",
+    ("hf_chatgpt_en", [D + "hf_classifier", "--model", "Hello-SimpleAI/chatgpt-detector-roberta",
                        "--name", "hf_chatgpt_roberta_en", "--ai-index", "1", "--bs", "4"], ["hf_chatgpt_roberta_en"]),
     # embeddings frozen (no --train_emb): full XLM-R training needs ~5+ GB with Adam states
-    ("xlmr_base", [D + "finetune_classifier.py", "--model", "FacebookAI/xlm-roberta-base", "--name", "xlmr_base",
+    ("xlmr_base", [D + "finetune_classifier", "--model", "FacebookAI/xlm-roberta-base", "--name", "xlmr_base",
                    "--epochs", "4", "--bs", "4", "--accum", "4", "--grad_ckpt"], ["xlmr_base"]),
     # scoring only, from the best checkpoint saved during training (used when training was stopped by the cap)
-    ("xlmr_base_infer", [D + "finetune_classifier.py", "--model", "FacebookAI/xlm-roberta-base", "--name", "xlmr_base",
+    ("xlmr_base_infer", [D + "finetune_classifier", "--model", "FacebookAI/xlm-roberta-base", "--name", "xlmr_base",
                          "--bs", "4", "--max_len", "512", "--infer_from", "models/xlmr_base_best_trainable.pt"],
      ["xlmr_base"]),
-    ("ukr_roberta_base_infer", [D + "finetune_classifier.py", "--model", "youscan/ukr-roberta-base", "--name",
+    ("ukr_roberta_base_infer", [D + "finetune_classifier", "--model", "youscan/ukr-roberta-base", "--name",
                                 "ukr_roberta_base", "--bs", "4", "--max_len", "512",
                                 "--infer_from", "models/ukr_roberta_base_ep1_backup.pt"], ["ukr_roberta_base"]),
-    ("ukr_roberta_base", [D + "finetune_classifier.py", "--model", "youscan/ukr-roberta-base", "--name",
+    ("ukr_roberta_base", [D + "finetune_classifier", "--model", "youscan/ukr-roberta-base", "--name",
                           "ukr_roberta_base", "--epochs", "4", "--bs", "4", "--accum", "4", "--grad_ckpt",
                           "--device", "cpu"],
      ["ukr_roberta_base"]),  # embeddings frozen too (full training OOMs at 5 GB); same setup as xlmr_base
     # --- MamayLM texts (run with DETECTION_DIR=data/final/detection_mamay): models trained on Claude only
-    ("zeroshot_qwen_mamay", [D + "zeroshot_lm.py", "--base", "Qwen/Qwen2.5-0.5B", "--inst", "Qwen/Qwen2.5-0.5B-Instruct",
+    ("zeroshot_qwen_mamay", [D + "zeroshot_lm", "--base", "Qwen/Qwen2.5-0.5B", "--inst", "Qwen/Qwen2.5-0.5B-Instruct",
                              "--tag", "qwen2.5-0.5b_mamay", "--dtype", "float16"], []),
-    ("hf_bibbbu_mamay", [D + "hf_classifier.py", "--model", "bibbbu/multilingual-ai-human-detector_xlm-roberta-base",
+    ("hf_bibbbu_mamay", [D + "hf_classifier", "--model", "bibbbu/multilingual-ai-human-detector_xlm-roberta-base",
                          "--name", "hf_bibbbu_xlmr_mamay", "--ai-index", "1", "--bs", "4"], []),
-    ("xlmr_base_mamay", [D + "finetune_classifier.py", "--model", "FacebookAI/xlm-roberta-base", "--name",
+    ("xlmr_base_mamay", [D + "finetune_classifier", "--model", "FacebookAI/xlm-roberta-base", "--name",
                          "xlmr_base_mamay", "--bs", "4", "--infer_from", "models/xlmr_base_best_trainable.pt"], []),
-    ("ukr_roberta_base_mamay", [D + "finetune_classifier.py", "--model", "youscan/ukr-roberta-base", "--name",
+    ("ukr_roberta_base_mamay", [D + "finetune_classifier", "--model", "youscan/ukr-roberta-base", "--name",
                                 "ukr_roberta_base_mamay", "--bs", "4", "--infer_from",
                                 "models/ukr_roberta_base_ep1_backup.pt"], []),
 ]
@@ -99,14 +99,14 @@ def main():
         say(f"=== START {name} (cap {a.cap_gb} GB)")
         t0, peak = time.time(), 0.0
         with open(ROOT / "results" / "analysis" / f"{name}_run.log", "w") as jl:
-            p = subprocess.Popen([PY, "-I", *args], cwd=ROOT, env=env, stdout=jl, stderr=subprocess.STDOUT)
+            p = subprocess.Popen([PY, "-m", *args], cwd=ROOT, env=env, stdout=jl, stderr=subprocess.STDOUT)
             proc = psutil.Process(p.pid)
             killed = False
             while p.poll() is None:
                 mb = tree_mb(proc)
                 peak = max(peak, mb)
                 if mb > cap:
-                    say(f"!!! {name}: {mb:.0f} MB > cap -> kill")
+                    say(f"{name}: {mb:.0f} MB > cap, killed")
                     for c in proc.children(recursive=True):
                         c.kill()
                     p.kill()
@@ -117,7 +117,7 @@ def main():
         say(f"=== END {name}: rc={p.returncode} killed={killed} peak={peak:.0f} MB time={time.time()-t0:.0f}s")
         ok = [f"results/preds/{x}.jsonl" for x in preds if (ROOT / f"results/preds/{x}.jsonl").exists()]
         if p.returncode == 0 and ok:
-            r = subprocess.run([PY, "-I", "scripts/metrics.py", *ok], cwd=ROOT, capture_output=True, text=True)
+            r = subprocess.run([PY, "-m", "scripts.evaluation.metrics", *ok], cwd=ROOT, capture_output=True, text=True)
             say(f"metrics {name}: rc={r.returncode}\n{r.stdout[-3000:]}{r.stderr[-1500:]}")
 
 

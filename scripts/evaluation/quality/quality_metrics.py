@@ -1,5 +1,5 @@
 """Block D: quality & human-likeness metrics, human vs AI (zero-/few-shot) Ukrainian texts.
-Requires results/quality/emb_e5.npz (scripts/quality/embed.py).
+Requires results/quality/emb_e5.npz (python -m scripts.evaluation.quality.embed).
 Outputs: results/quality/{summary.csv, summary.md, per_text.jsonl, extra_*.csv}"""
 import json, os, re, math
 from collections import Counter, defaultdict
@@ -8,7 +8,7 @@ from scipy.stats import wilcoxon
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score, StratifiedKFold
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 OUT = os.path.join(ROOT, "results/quality")
 DOMAINS = ["news", "fiction", "wikipedia", "court"]
 MODES = ["human", "zero_shot", "few_shot"]

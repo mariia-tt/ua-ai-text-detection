@@ -34,16 +34,16 @@ def main():
         env["DETECTION_SKIP_EXTRA"] = "1"
 
     def run(script, *params):
-        command = [sys.executable, "-I", f"scripts/{script}.py", *params]
+        command = [sys.executable, "-m", f"scripts.{script}", *params]
         print(" ".join(command), flush=True)
         if not args.plan:
             subprocess.run(command, cwd=ROOT, env=env, check=True)
 
     def evaluate(names):
-        run("metrics", *(str(output / "preds" / f"{name}.jsonl") for name in names))
+        run("evaluation.metrics", *(str(output / "preds" / f"{name}.jsonl") for name in names))
 
     def train(encoder, name, *extra):
-        run("detectors/finetune_classifier", "--model", ENCODERS[encoder], "--name", name,
+        run("detectors.finetune_classifier", "--model", ENCODERS[encoder], "--name", name,
             "--epochs", "4", "--bs", "1", "--accum", "16", "--max_len", str(args.max_len),
             "--train_emb", "--grad_ckpt", "--device", "cuda", "--precision", args.precision, *extra)
         evaluate([name])
@@ -64,12 +64,12 @@ def main():
     if args.stage in ("zeroshot", "all"):
         tag = "final_qwen2.5-1.5b"
         extra = ["--observer-device", "cpu"] if args.observer_cpu else []
-        run("detectors/zeroshot_lm", "--base", "Qwen/Qwen2.5-1.5B", "--inst", "Qwen/Qwen2.5-1.5B-Instruct",
+        run("detectors.zeroshot_lm", "--base", "Qwen/Qwen2.5-1.5B", "--inst", "Qwen/Qwen2.5-1.5B-Instruct",
             "--tag", tag, "--max-len", str(args.zero_shot_max_len), "--device", "cuda", *extra)
         evaluate([f"binoculars_{tag}", f"fastdetectgpt_{tag}", f"fastdetectgpt_{tag}_instref", f"logppl_{tag}"])
     if args.stage in ("pretrained", "all"):
         name = "final_roberta_gpt2"
-        run("detectors/hf_classifier", "--model", "openai-community/roberta-base-openai-detector",
+        run("detectors.hf_classifier", "--model", "openai-community/roberta-base-openai-detector",
             "--name", name, "--ai-index", "0")
         evaluate([name])
 

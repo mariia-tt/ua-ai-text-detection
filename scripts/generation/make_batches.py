@@ -1,6 +1,6 @@
-"""Split generation prompts into per-item .txt files grouped into agent batches.
+"""Split generation prompts into per-item .txt files grouped into generation batches.
 
-Each batch = one domain x one mode (zero-shot and few-shot never share an agent context).
+Each batch = one domain x one mode (zero-shot and few-shot are never generated in the same session).
 Targets: first N_TARGETS of Pool B per domain (pilot targets excluded, they are already done),
 plus a 'regen' batch for pilot texts whose first draft was extended instead of regenerated.
 
@@ -9,7 +9,7 @@ Output: data/batches/<batch_name>/NN_<gen_id>.txt  + data/batches/manifest.json
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PROMPTS = ROOT / "data" / "prompts"
 SPLITS = ROOT / "data" / "splits"
 RAW = ROOT / "data" / "generated" / "raw"

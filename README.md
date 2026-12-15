@@ -1,52 +1,165 @@
-# Детекція AI-текстів українською
+# Детекція AI-текстів українською мовою
 
-Курсовий проєкт, «Обробка природної мови», УКУ.
+Курсовий проєкт з обробки природної мови, УКУ.
 
-Датасет: 1200 українських текстів у 4 доменах (новини, художня проза, Вікіпедія, судові рішення). До кожного з 400 людських текстів додано дві AI-версії від Claude Sonnet: zero-shot і few-shot. На датасеті порівняно 12 детекторів.
+Ми перевіряємо, наскільки добре різні детектори відрізняють українські тексти, написані людьми, від текстів, згенерованих LLM. Окремо дивимось, як якість залежить від жанру, генератора і способу генерації (zero-shot чи few-shot з прикладами людського стилю).
 
-📄 **Результати і висновки: [REPORT.md](REPORT.md)**
+Повний опис експериментів і висновків: [REPORT.md](REPORT.md).
 
-**Фінальний запуск** — [демо, дані викладача, дипломи й команди для GPU із 8 ГБ](FINAL_RUN.md).
+**Автори:** Марія Цимбал, Марія Сірська, Данило Цимбал, Вікторія Коваль.
 
-**Команда** — Марія Цимбал, Марія Сірська, Данило Цимбал, Вікторія Коваль.
+## Дані
 
-## Структура
+Основний датасет: 1200 текстів, по 300 у кожному з 4 доменів.
 
-| Шлях | Що там |
+| Домен | Людські тексти (до 2022 року) |
 |---|---|
-| `data/final/dataset.jsonl`, `.csv` | основний датасет (поле `pair_id` пов'язує людський текст з його AI-версіями) |
-| `data/final/detection/` | фіксоване розбиття train / val / test і додаткові людські тексти |
-| `data/final/pool_A_examples.jsonl` | людські тексти, які йшли у few-shot промпти (не для train / test) |
-| `data/mamay/` | 731 текст другого генератора, MamayLM-27B (усі 4 домени), з тими самими промптами; опис у README всередині |
-| `data/qwen/` | 157 текстів третього генератора, qwen3.5:9b локально, лише для тестових цілей (усі 4 домени); опис у README всередині |
-| `data/kaggle_translation/` | українські переклади текстів Kaggle Name That LLM (NLLB-200 3.3B по реченнях; Qwen для порівняння); опис у README всередині |
-| `data/lpnu_theses/` | 10 дипломів Львівської політехніки (PDF), маніфест і команди оцінювання (`RUN.md`) |
-| `data/final/detection_mamay/`, `data/final/dataset_multi.jsonl` | тексти MamayLM у тому самому розбитті; спільна таблиця Claude + MamayLM |
-| `data/raw/`, `data/splits/`, `data/topics/`, `data/prompts/`, `data/generated/` | проміжні етапи побудови датасету |
-| `data/judge/` | сліпі батчі для LLM-judge і відповіді суддів |
-| `scripts/` | збір даних, генерація, розбиття, метрики |
-| `scripts/detectors/` | усі детектори |
-| `scripts/quality/` | метрики якості і стилю (блок D) |
-| `results/metrics/` | метрики кожного детектора (JSON) |
-| `results/summary_all.csv`, `results/report_tables.md` | зведені таблиці |
-| `results/preds/` | передбачення детекторів |
-| `results/quality/` | метрики якості і схожості на людський текст |
-| `results/analysis/` | важливість ознак, логи тренування |
-| `results/robustness_tables.md` | статистичні перевірки: парний bootstrap H2, CI для MamayLM, TPR@FPR на 1243 людських текстах, знак оцінки, ручні правки |
-| `INSTRUCTIONS_RUN.md` | як запустити важкі моделі на GPU (Colab) |
+| Новини | NER-UK («Наші гроші») і БрУК, категорія A |
+| Художня проза | БрУК, категорія I |
+| Вікіпедія | українська Вікіпедія, ревізії до 31.12.2021 |
+| Судові рішення | ЄДРСР, 2013–2021, знеособлені |
 
-## Запуск
+До кожного з 400 людських текстів (150–500 слів) Claude Sonnet згенерував дві версії на ту саму тему й тієї самої довжини (±15%): zero-shot і few-shot, з трьома людськими прикладами того самого жанру.
+
+Розбиття train / val / test: 720 / 240 / 240, за `pair_id`. Людський текст і обидві його AI-версії завжди потрапляють в одну частину. Ще 1163 людські тексти (`human_extra`) використовуються лише для оцінки хибних спрацювань.
+
+Додаткові набори:
+
+| Набір | Що це |
+|---|---|
+| `data/mamay/` | 731 текст MamayLM-Gemma-3-27B, ті самі промпти, усі 4 домени |
+| `data/qwen/` | 157 текстів qwen3.5:9b, лише для тесту (третій генератор, якого детектори не бачили) |
+| `data/kaggle_translation/` | 2682 тексти Kaggle Name That LLM (18 генераторів), перекладені українською NLLB-200 3.3B |
+| `data/lpnu_theses/` | маніфест 10 дипломів Львівської політехніки 2025 року для пілотної перевірки |
+
+Деталі кожного набору є в README всередині відповідної теки.
+
+## Встановлення
+
+Потрібен Python 3.11 або 3.12. Усі команди запускаються з кореня репозиторію.
+
+Для демо і TF-IDF достатньо трьох бібліотек:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -I scripts/detectors/tfidf_char_lr.py
-.venv/bin/python -I scripts/run_limited.py --cap-gb 5   # важкі моделі по черзі, з лімітом пам'яті
-.venv/bin/python -I scripts/make_report_tables.py
+python3 -m venv .venv
+source .venv/bin/activate
+pip install numpy==2.0.2 scipy==1.13.1 scikit-learn==1.6.1
 ```
+
+Для всіх детекторів (PyTorch, transformers, LightGBM):
+
+```bash
+pip install -r requirements.txt
+```
+
+## Швидкий старт: демо
+
+```bash
+python -m scripts.final_project.experiments run           # навчання TF-IDF + LogReg, близько 1 хв на CPU
+python -m scripts.final_project.experiments demo          # людський і AI-приклад з тесту
+python -m scripts.final_project.experiments demo my.txt   # власний текст у UTF-8
+```
+
+Демо виводить бал детектора, поріг, підібраний на validation, і прогноз класу. Метрики записуються в `results/final_local/experiments.json`.
+
+## Структура коду
+
+```
+scripts/
+  data/            збір людських текстів, пули, фінальний датасет, розбиття
+  generation/      промпти, батчі, перевірка згенерованих текстів
+    mamay/         генерація MamayLM через API (окремий uv-проєкт)
+  detectors/       усі детектори та запуск важких моделей з лімітом пам'яті
+  evaluation/      метрики, статистичні перевірки, крос-генераторна оцінка, таблиці
+    quality/       метрики якості та схожості на людський текст
+  final_project/   демо, зовнішні тести, профіль для GPU, нові генератори, оцінка людьми
+data/              датасети (див. вище)
+results/           передбачення, метрики, таблиці
+docs/              інструкції запуску, фінальні результати, план, слайди
+```
+
+Кожен модуль запускається як `python -m scripts.<тека>.<модуль>`. На початку кожного файлу є docstring з описом входу, виходу і параметрів.
+
+## Відтворення результатів
+
+Датасет і розбиття вже є в репозиторії, тож для відтворення таблиць починати можна з кроку 2.
+
+**1. Побудова датасету** (потрібні вихідні корпуси в `data/sources/`, вони не в репозиторії):
+
+```bash
+python -m scripts.data.collect_human_texts       # новини і проза з NER-UK / БрУК
+python -m scripts.data.collect_wikipedia
+python -m scripts.data.collect_court sample && python -m scripts.data.collect_court download && python -m scripts.data.collect_court extract
+python -m scripts.data.make_splits               # пули A (приклади), B (цілі), людський тест
+python -m scripts.generation.build_prompts       # zero-shot і few-shot промпти
+python -m scripts.generation.make_batches        # батчі для генерації
+python -m scripts.generation.merge_generated     # перевірка згенерованих текстів
+python -m scripts.data.build_dataset
+python -m scripts.data.add_edit_flags
+python -m scripts.data.make_detection_splits
+python -m scripts.data.make_mamay_splits
+```
+
+**2. Детектори:**
+
+```bash
+python -m scripts.detectors.tfidf_char_lr                 # TF-IDF символьних 2–5-грам + LogReg
+python -m scripts.detectors.stylo_lgbm                    # стилометрія + LightGBM
+python -m scripts.detectors.run_limited --cap-gb 5        # zero-shot, готові HF-детектори, fine-tune, по черзі з лімітом пам'яті
+python -m scripts.detectors.llm_judge_eval                # відповіді LLM-суддів з data/judge/
+```
+
+На відеокарті NVIDIA замість `run_limited` використовуйте профіль `scripts.final_project.gpu`, див. [docs/final_run.md](docs/final_run.md).
+
+**3. Оцінювання:**
+
+```bash
+python -m scripts.evaluation.make_report_tables     # results/report_tables.md, results/summary_all.csv
+python -m scripts.evaluation.robustness_stats       # парний bootstrap, TPR@1%FPR на 1243 людських текстах
+python -m scripts.evaluation.eval_cross_generator   # Claude проти MamayLM
+python -m scripts.evaluation.quality.embed && python -m scripts.evaluation.quality.quality_metrics
+```
+
+Зовнішні тести (Name That LLM, MULTITuDE, дипломи), генерація Qwen і перефразувань, а також сліпа оцінка людьми описані в [docs/final_run.md](docs/final_run.md).
+
+## Оцінювання
+
+- **AUROC** — основна метрика ранжування, з 95% bootstrap-інтервалами за `pair_id`.
+- **TPR@1%FPR** — частка знайдених AI-текстів, коли хибно звинувачено не більше 1% людських. Поріг береться на 1243 людських текстах.
+- Додатково рахуємо macro-F1, FPR за доменами, ECE і зрізи за доменом, режимом і довжиною.
+- Пороги й гіперпараметри підбираються лише на validation.
+
+## Поточні результати (test, 240 текстів)
+
+| Детектор | AUROC | TPR@1%FPR |
+|---|---|---|
+| TF-IDF char 2–5 + LogReg | 0.995 | 0.85 |
+| Стилометрія + LightGBM | 0.977 | 0.71 |
+| XLM-R-base, fine-tune | 0.894 | 0.29 |
+| ukr-roberta-base, fine-tune (1 епоха) | 0.866 | 0.24 |
+| Багатомовний готовий детектор (bibbbu, XLM-R) | 0.709 | 0.05 |
+| Binoculars (Qwen2.5-0.5B) | 0.654 | 0.04 |
+| Англомовний готовий детектор (chatgpt-detector-roberta) | 0.516 | 0.00 |
+
+Повна таблиця з інтервалами й LLM-суддями: [results/report_tables.md](results/report_tables.md).
+
+Основні спостереження:
+- Готові детектори, навчені на іншомовних даних, погано переносяться на українську.
+- Few-shot генерація значно знижує якість більшості детекторів, але не TF-IDF.
+- На новому генераторі якість падає: TF-IDF дає 0.999 на Claude і 0.81 на MamayLM. Навчання на обох генераторах повертає 0.95–0.98.
+- На жанрі, якого не було в навчанні, теж є просідання: на художній прозі TF-IDF дає 0.82.
+
+Що ще в роботі: повне навчання енкодерів на GPU (XLM-R, ukr-roberta, mDeBERTa), LODO для XLM-R, перевірка часового зсуву на людських текстах після 2023 року, оцінка людьми.
+
+## Зовнішні дані
+
+- Kaggle Name That LLM: https://www.kaggle.com/competitions/name-that-llm/data (завантажується через акаунт Kaggle, у репозиторії не зберігається)
+- MULTITuDE: https://zenodo.org/records/13846588
+- Електронний архів Львівської політехніки: https://ena.lpnu.ua/ (PDF завантажує `scripts.final_project.thesis_fetch`)
 
 ## Ліцензії даних
 
-- NER-UK і BRUK: [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/), автор lang-uk.
+- NER-UK і БрУК: [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/), lang-uk.
 - Українська Вікіпедія: CC BY-SA.
 - Судові рішення: відкриті дані ЄДРСР, знеособлені.
 - Brown-UK: ліцензію треба уточнити.

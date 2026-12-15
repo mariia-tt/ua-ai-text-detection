@@ -103,5 +103,5 @@ python -m scripts.final_project.human_eval score \
 
 ## Матеріали захисту
 
-- [Слайди PowerPoint](FINAL_SLIDES.pptx) і [вихідний текст слайдів](FINAL_SLIDES.md) розраховані на 7 хвилин виступу й 3 хвилини запитань.
-- [Результати виконаних фінальних запусків](FINAL_RESULTS.md) можна додати до висновків.
+- [Слайди PowerPoint](slides/final_slides.pptx) і [вихідний текст слайдів](slides/final_slides.md) розраховані на 7 хвилин виступу й 3 хвилини запитань.
+- [Результати виконаних фінальних запусків](final_results.md) можна додати до висновків.

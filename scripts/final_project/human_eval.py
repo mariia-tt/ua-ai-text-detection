@@ -7,7 +7,7 @@ from pathlib import Path
 
 from sklearn.metrics import cohen_kappa_score
 
-from scripts.metrics import core
+from scripts.evaluation.metrics import core
 from .data import LOCAL, benchmark_splits, checked_generated, read_csv, write_json
 
 

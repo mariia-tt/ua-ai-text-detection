@@ -2,11 +2,12 @@
 
 Скрипт генерує AI-пари до людських текстів через API Lapathoniia (модель MamayLM 27B) за планом команди: спочатку опис теми, потім zero-shot і few-shot генерація на тих самих цілях.
 
+Це окремий uv-проєкт зі своїми залежностями (`openai`, `python-dotenv`). Усі команди нижче запускаються з цієї теки: `cd scripts/generation/mamay`.
+
 ## Файли
 
 | Файл | Що це |
 |---|---|
-| `prepare_data.py` | (старе) збирало пули з NER-UK; тепер пули робить `merge_splits.py` |
 | `merge_splits.py` | переводить пули на поділ Маші |
 | `gen.py` | основний скрипт |
 | `prompts.py` | усі промпти |
@@ -30,10 +31,11 @@
 
 ## Дані з NER-UK
 
+Перша версія пулів (скрипт `prepare_data.py` у репозиторій не ввійшов; зараз пули будує `merge_splits.py`):
+
 ```bash
 git clone --depth 1 https://github.com/lang-uk/ner-uk.git
 git clone --depth 1 https://github.com/brown-uk/corpus.git
-uv run prepare_data.py
 ```
 
 - **news**: тексти «Наших грошей» з NER-UK (298 шт.). У NER-UK вони збережені як одне речення на рядок, скрипт склеює їх в один абзац.

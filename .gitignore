@@ -12,20 +12,22 @@ models/
 # cloned source corpora (ner-uk, brown-uk, court dumps), ~350 MB
 data/sources/
 
-# one-off bundle for a teammate
+# one-off bundle for the interim GPU run
 project_for_run.zip
 
 # intermediate generation working files (final data is in data/final/)
 data/batches/
 
-# API keys and local generation outputs (scripts/mamay)
+# API keys and local generation outputs (scripts/generation/mamay)
 .env
-scripts/mamay/out/
-scripts/mamay/backup_*/
-scripts/mamay/pool_a.jsonl
-scripts/mamay/pool_b.jsonl
+scripts/generation/mamay/out/
+scripts/generation/mamay/backup_*/
+scripts/generation/mamay/pool_a.jsonl
+scripts/generation/mamay/pool_b.jsonl
+scripts/generation/mamay/wiki_court/out/
+scripts/generation/mamay/wiki_court/pool_*.jsonl
 
-# External data, local demo models and final experiment outputs
+# external data, local demo model and final experiment outputs
 data/final_inputs/
 results/final_local/
 /name-that-llm/

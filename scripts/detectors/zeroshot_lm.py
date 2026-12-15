@@ -12,23 +12,20 @@ all criteria are computed from the same logits:
     D = (ll - mu) / sqrt(var) ; higher = more AI
     variants: ref=score=base ("fastdetectgpt_<m>"), ref=instruct/score=base ("..._instref").
 
-Usage: python -I scripts/detectors/zeroshot_lm.py --base Qwen/Qwen2.5-0.5B --inst Qwen/Qwen2.5-0.5B-Instruct \
+Usage: python -m scripts.detectors.zeroshot_lm --base Qwen/Qwen2.5-0.5B --inst Qwen/Qwen2.5-0.5B-Instruct \
            --tag qwen2.5-0.5b [--dtype float16] [--limit N] [--check]
 """
 import argparse
 import json
 import math
-import sys
 import time
-from pathlib import Path
 
 import torch
 import torch.nn.functional as F
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import MAX_TOKENS, PREDS, load_rows, pick_device, write_items  # noqa: E402
+from scripts.detectors.common import MAX_TOKENS, PREDS, load_rows, pick_device, write_items
 
-from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
 def criteria(obs_logits, perf_logits, labels, chunk=64):

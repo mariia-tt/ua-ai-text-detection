@@ -1,1 +1,1 @@
-"""Final-project experiments. Invoke the modules with python -m."""
+"""Final-stage experiments: demo detector, external tests, GPU runs, extra generators, human evaluation."""

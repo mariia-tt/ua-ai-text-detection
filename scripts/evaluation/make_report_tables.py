@@ -3,14 +3,14 @@
 Writes:
   results/summary_all.csv        one row per detector (test split)
   results/report_tables.md       markdown tables used in REPORT.md
-Usage: .venv/bin/python -I scripts/make_report_tables.py
+Usage: python -m scripts.evaluation.make_report_tables
 """
 import csv
 import json
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 M = ROOT / "results" / "metrics"
 
 NAMES = {
@@ -38,7 +38,7 @@ def f(x, d=3):
 def main():
     ms = {p.stem: json.loads(p.read_text()) for p in sorted(M.glob("*.json"))}
     rp = ROOT / "results" / "analysis" / "robustness_stats.json"
-    rob = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}  # scripts/robustness_stats.py
+    rob = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}  # scripts/evaluation/robustness_stats.py
     order = sorted(ms, key=lambda k: -ms[k]["test"]["auroc"])
     rows = []
     for k in order:
@@ -81,7 +81,7 @@ def main():
         L.append(f"| {r['detector']} | {r['type']} | **{f(r['auroc'])}** [{f(r['auroc_ci_lo'],2)}–{f(r['auroc_ci_hi'],2)}] | "
                  f"{f(r['macro_f1'])} | {f(r['precision_ai'],2)} | {f(r['recall_ai'],2)} | {t1} | "
                  f"{t5} | {f(r['fpr'],2)} | {f(r['ece'],2)} |")
-    L.append("\n‡ Поріг на 1243 людських текстах (test + human_extra), `scripts/robustness_stats.py`. "
+    L.append("\n‡ Поріг на 1243 людських текстах (test + human_extra), `scripts/evaluation/robustness_stats.py`. "
              "† Лише 80 людських текстів test: «1% FPR» = нуль хибних спрацювань.")
     L.append("\n### Таблиця 2. AUROC за режимом генерації (H2)\n")
     L.append("| Детектор | zero-shot | few-shot | Δ (fs − zs) [95% CI, парний bootstrap] | p (Holm) |")

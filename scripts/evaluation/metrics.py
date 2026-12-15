@@ -3,7 +3,7 @@
 A detector produces a predictions file: JSONL with {"id", "score"} where score = P(AI) or any
 monotone "AI-ness" score (higher = more AI). Optionally "prob" if calibrated in [0,1].
 
-    python scripts/metrics.py results/preds/<detector>.jsonl [--threshold-from val]
+    python -m scripts.evaluation.metrics results/preds/<detector>.jsonl
 
 Decision threshold: chosen on the VAL split to maximise macro-F1 (or 0.5 for calibrated probs if
 no val preds), then applied unchanged to TEST and to human_extra.
@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import f1_score, precision_recall_fscore_support, roc_auc_score, roc_curve
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DET = Path(os.environ.get("DETECTION_DIR", ROOT / "data/final/detection"))
 OUT = Path(os.environ.get("DETECTION_RESULTS", ROOT / "results")) / "metrics"
 LEN_BUCKETS = [(0, 200), (200, 300), (300, 600)]

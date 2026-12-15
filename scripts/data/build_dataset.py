@@ -9,7 +9,7 @@ import csv
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SPLITS = ROOT / "data" / "splits"
 OUT = ROOT / "data" / "final"
 DOMAINS = ["news", "fiction", "wikipedia", "court"]

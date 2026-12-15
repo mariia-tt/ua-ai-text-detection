@@ -3,7 +3,7 @@ import argparse
 from collections import defaultdict
 from pathlib import Path
 
-from scripts.metrics import best_threshold, core
+from scripts.evaluation.metrics import best_threshold, core
 from .data import ROOT, benchmark_splits, multitude_rows, write_json
 
 MODELS = {

@@ -31,7 +31,7 @@ CUTOFF = "2021-12-31T23:59:59Z"
 SNAPSHOT_DATE = "2021-12-31"
 SOURCE = "ukwiki-rev-asof-20211231"
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "raw" / "wikipedia.jsonl"
 API = "https://uk.wikipedia.org/w/api.php"
 HEADERS = {"User-Agent": "ukr-nlp-course-research/0.1 (educational project; python-requests)"}

@@ -9,10 +9,10 @@ S2. E2 (MamayLM): bootstrap CIs for AUROC vs Claude, vs MamayLM and their differ
 S3. TPR at 1% / 5% FPR with the threshold set on a large human pool (test humans + human_extra, 1243)
     instead of 80 test humans, where "1% FPR" means "0 false positives".
 S4. Score direction: AUROC on val (overall and per domain) -> sign chosen on val -> test AUROC.
-S5. Sensitivity: test AUROC without the AI texts flagged possibly_edited (scripts/add_edit_flags.py).
+S5. Sensitivity: test AUROC without the AI texts flagged possibly_edited (scripts/data/add_edit_flags.py).
 
 Writes results/analysis/robustness_stats.json and results/robustness_tables.md
-Usage: .venv/bin/python -I scripts/robustness_stats.py [--tables-only]
+Usage: python -m scripts.evaluation.robustness_stats [--tables-only]
 """
 import json
 import sys
@@ -22,11 +22,10 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "scripts" / "detectors"))
-import eval_cross_generator as ecg  # noqa: E402
-from stylo_features import featurize  # noqa: E402
+from scripts.detectors.stylo_features import featurize
+from scripts.evaluation import eval_cross_generator as ecg
+
+ROOT = Path(__file__).resolve().parents[2]
 
 DET = ROOT / "data" / "final" / "detection"
 P = ROOT / "results" / "preds"
@@ -268,7 +267,7 @@ def fci(c, d=3):
 
 
 def tables(R):
-    L = ["# Статистична перевірка результатів (`scripts/robustness_stats.py`)\n",
+    L = ["# Статистична перевірка результатів (`scripts/evaluation/robustness_stats.py`)\n",
          f"Bootstrap: {N_BOOT} вибірок, одиниця = `pair_id`, стратифіковано за доменом.\n",
          "## S1. H2: few-shot проти zero-shot (парний bootstrap, test)\n",
          "Δ = AUROC(люди vs few-shot) − AUROC(люди vs zero-shot). Δ < 0 означає, що few-shot важче детектувати.\n",

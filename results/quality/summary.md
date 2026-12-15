@@ -1,6 +1,6 @@
 # Block D — quality & human-likeness (human vs AI, Ukrainian)
 
-Data: `data/final/dataset.jsonl`, 1200 texts (100 per domain×mode). Scripts: `scripts/quality/embed.py`, `scripts/quality/quality_metrics.py`.
+Data: `data/final/dataset.jsonl`, 1200 texts (100 per domain×mode). Scripts: `scripts/evaluation/quality/embed.py`, `scripts/evaluation/quality/quality_metrics.py`.
 Full numbers: `summary.csv`; paired zero-shot vs few-shot tests: `paired_zs_vs_fs.csv`; function words: `function_words_per1000.csv`; per-text features: `per_text.jsonl`.
 
 ## Main table (group means)
