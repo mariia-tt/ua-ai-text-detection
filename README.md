@@ -109,7 +109,7 @@ python -m scripts.detectors.run_limited --cap-gb 5        # zero-shot, гото�
 python -m scripts.detectors.llm_judge_eval                # відповіді LLM-суддів з data/judge/
 ```
 
-На відеокарті NVIDIA замість `run_limited` використовуйте профіль `scripts.final_project.gpu`, див. [docs/final_run.md](docs/final_run.md).
+На відеокарті NVIDIA замість `run_limited` використовуйте профіль `scripts.final_project.gpu`, покрокова інструкція: [docs/training.md](docs/training.md).
 
 **3. Оцінювання:**
 

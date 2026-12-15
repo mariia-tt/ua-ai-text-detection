@@ -151,6 +151,9 @@ def s2_mamay():
     for name, (b, m) in fixed.items():
         s = scores(b)
         s.update(scores(m))
+        if any(r["id"] not in s for r in test_rows):
+            print(f"S2 skip ({m} has no preds for part of the current MamayLM split):", name)
+            continue
         sc_sets[name] = s
 
     grp = defaultdict(lambda: {"h": [], "c": [], "m": []})
@@ -290,7 +293,7 @@ def tables(R):
     s2 = R["S2"]
     n = s2["n_test"]
     L += [f"\n## S2. MamayLM: AUROC з 95% CI\n",
-          f"Тест: {n['human']} людських, {n['claude']} Claude, {n['mamay']} MamayLM ({n['pairs']} пар, news+fiction).\n",
+          f"Тест: {n['human']} людських, {n['claude']} Claude, {n['mamay']} MamayLM ({n['pairs']} пар, 4 домени).\n",
           "| Детектор | → Claude [95% CI] | → MamayLM [95% CI] | Δ (MamayLM − Claude) [95% CI] | p |",
           "|---|---|---|---|---|"]
     for k, v in s2["detectors"].items():

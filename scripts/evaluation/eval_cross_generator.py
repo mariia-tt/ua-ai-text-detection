@@ -1,9 +1,9 @@
-"""E2: cross-generator evaluation, Claude Sonnet <-> MamayLM-27B (news + fiction only: MamayLM covers these).
+"""E2: cross-generator evaluation, Claude Sonnet <-> MamayLM-27B, all 4 domains.
 
-Test set = test-split humans (news+fiction) + Claude AI test texts + MamayLM AI test texts of the same pairs.
+Test set = test-split humans + Claude AI test texts + MamayLM AI test texts of the same pairs.
 
 A. Trainable baselines (TF-IDF char 2-5 + LogReg C=30; stylometry + LightGBM with the tuned params),
-   trained on news+fiction train humans + AI from {Claude, MamayLM, both}; plus TF-IDF trained on all
+   trained on train humans + AI from {Claude, MamayLM, both}; plus TF-IDF trained on all
    4 Claude domains (= main-table setup). AUROC on humans vs each generator.
 B. Fixed detectors already scored (trained on Claude / pre-trained / zero-shot): AUROC humans vs each
    generator, and recall on AI texts at the threshold that was tuned on the Claude val split.
@@ -24,7 +24,7 @@ from scripts.detectors.stylo_features import featurize
 ROOT = Path(__file__).resolve().parents[2]
 
 DET, DETM = ROOT / "data" / "final" / "detection", ROOT / "data" / "final" / "detection_mamay"
-DOMS = {"news", "fiction"}
+DOMS = {"news", "fiction", "wikipedia", "court"}
 
 
 def load(p):
@@ -101,6 +101,10 @@ def main():
             print("skip (no preds yet):", name)
             continue
         sc = {r["id"]: float(r["score"]) for f in (base, mam) for r in load(P / f"{f}.jsonl")}
+        missing = sum(r["id"] not in sc for r in teH + teC + teM)
+        if missing:
+            print(f"skip ({missing} test texts without preds, rerun {mam} on the current split):", name)
+            continue
         out = report(sc, teH, teC, teM)
         t = json.loads((ROOT / "results" / "metrics" / f"{base}.json").read_text())["threshold"]
         out["threshold_from_claude_val"] = t
@@ -111,7 +115,7 @@ def main():
 
     (ROOT / "results" / "analysis" / "cross_generator.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
     f = lambda x: f"{x:.3f}"
-    L = [f"Тест: {len(teH)} людських (news+fiction), {len(teC)} Claude, {len(teM)} MamayLM.\n",
+    L = [f"Тест: {len(teH)} людських (4 домени), {len(teC)} Claude, {len(teM)} MamayLM.\n",
          "**A. Навчені на одному генераторі → тест на обох (AUROC)**\n",
          "| Детектор, навчання | → Claude | → MamayLM | MamayLM zero-shot | MamayLM few-shot | MamayLM, довжина ±15% |",
          "|---|---|---|---|---|---|"]
