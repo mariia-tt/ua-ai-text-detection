@@ -17,7 +17,10 @@
 | `data/final/dataset.jsonl`, `.csv` | основний датасет (поле `pair_id` пов'язує людський текст з його AI-версіями) |
 | `data/final/detection/` | фіксоване розбиття train / val / test і додаткові людські тексти |
 | `data/final/pool_A_examples.jsonl` | людські тексти, які йшли у few-shot промпти (не для train / test) |
-| `data/mamay/` | 399 текстів другого генератора, MamayLM-27B (news, fiction), з тими самими промптами; опис у README всередині |
+| `data/mamay/` | 731 текст другого генератора, MamayLM-27B (усі 4 домени), з тими самими промптами; опис у README всередині |
+| `data/qwen/` | 157 текстів третього генератора, qwen3.5:9b локально, лише для тестових цілей (усі 4 домени); опис у README всередині |
+| `data/kaggle_translation/` | українські переклади текстів Kaggle Name That LLM (NLLB-200 3.3B по реченнях; Qwen для порівняння); опис у README всередині |
+| `data/lpnu_theses/` | 10 дипломів Львівської політехніки (PDF), маніфест і команди оцінювання (`RUN.md`) |
 | `data/final/detection_mamay/`, `data/final/dataset_multi.jsonl` | тексти MamayLM у тому самому розбитті; спільна таблиця Claude + MamayLM |
 | `data/raw/`, `data/splits/`, `data/topics/`, `data/prompts/`, `data/generated/` | проміжні етапи побудови датасету |
 | `data/judge/` | сліпі батчі для LLM-judge і відповіді суддів |

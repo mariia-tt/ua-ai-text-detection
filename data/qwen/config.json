@@ -1,0 +1,7 @@
+{
+  "model": "qwen3.5:9b",
+  "backend": "ollama",
+  "tag": "qwen35_9b",
+  "mode": "original",
+  "checks": "scripts/mamay/gen.py find_problems, length +-30%"
+}

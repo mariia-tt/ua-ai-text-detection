@@ -1,0 +1,14 @@
+document_id,file,source_url,year,provenance,first_page,last_page,section,specialty_code,pdf_sha256
+it-01,pdfs/it-01.pdf,https://ena.lpnu.ua/bitstreams/e3fdea67-4f44-47d4-92d9-4e62ce4046d4/download,2025,unknown,7,8,body_1,122,10ba403c300f3cd7b73821e52b1fedc24464e972f7debaddf2a5929d328ff871
+it-02,pdfs/it-02.pdf,https://ena.lpnu.ua/bitstreams/fb894617-9ede-4040-b9d2-2e997b295daf/download,2025,unknown,9,10,body_1,122,b16600c865ddc9b94486ffdd088aaf2aed9a559e8c294081c5445d8c2275c38b
+it-03,pdfs/it-03.pdf,https://ena.lpnu.ua/bitstreams/ad8766d7-6b44-4afb-b137-405287ba1f23/download,2025,unknown,15,16,body_1,122,5286944e6311a6513602d91e33e9cbb86ae3dea23407a32b8acf263d38b62f38
+mgmt-01,pdfs/mgmt-01.pdf,https://ena.lpnu.ua/bitstreams/faa423d6-ab02-4400-8d49-080bac317cff/download,2025,unknown,15,15,body_1,073,2c8eaf1d58faf50cad34579f01b7659a42938b4974cf652525a3125a9d8c2c70
+mgmt-01,pdfs/mgmt-01.pdf,https://ena.lpnu.ua/bitstreams/faa423d6-ab02-4400-8d49-080bac317cff/download,2025,unknown,19,19,body_2,073,2c8eaf1d58faf50cad34579f01b7659a42938b4974cf652525a3125a9d8c2c70
+mgmt-02,pdfs/mgmt-02.pdf,https://ena.lpnu.ua/bitstreams/2a5b21fe-9119-4ab9-ac1d-d72471eb7b6a/download,2025,unknown,11,12,body_1,073,61c26af9c4f8d39aba0f61e2bbb99f4127430dba6c7730161f4b367681cabb3e
+mgmt-03,pdfs/mgmt-03.pdf,https://ena.lpnu.ua/bitstreams/a7e3e2f8-432d-4195-853c-2f00d8c7924e/download,2025,unknown,25,25,body_1,073,9c3919365851db175b664528ad48b091d493ae0fac7a633ed1a79f8d784d6022
+mgmt-03,pdfs/mgmt-03.pdf,https://ena.lpnu.ua/bitstreams/a7e3e2f8-432d-4195-853c-2f00d8c7924e/download,2025,unknown,42,42,body_2,073,9c3919365851db175b664528ad48b091d493ae0fac7a633ed1a79f8d784d6022
+psy-01,pdfs/psy-01.pdf,https://ena.lpnu.ua/bitstreams/218fa1bc-029f-4e07-b2b7-91ec255cf8fb/download,2025,unknown,14,15,body_1,053,e245f3eb3ad8280c16850161b9004d2b5ae365f050f127af841da7ec149788f3
+safety-01,pdfs/safety-01.pdf,https://ena.lpnu.ua/bitstreams/6519427c-3160-4405-8867-98dd73d47019/download,2025,unknown,15,16,body_1,263,7a5f86d934e9487eaf5f0857816bf2186baa949dcc363f42becb44eeef0f33dc
+safety-02,pdfs/safety-02.pdf,https://ena.lpnu.ua/bitstreams/afc18bf8-a204-4c1b-bf46-bdafc77c7120/download,2025,unknown,10,10,body_1,263,6ba97cc88fb5e96658ce9428ddfe5376b95dada776bfbe91c85e0bd1946eb03c
+safety-02,pdfs/safety-02.pdf,https://ena.lpnu.ua/bitstreams/afc18bf8-a204-4c1b-bf46-bdafc77c7120/download,2025,unknown,12,12,body_2,263,6ba97cc88fb5e96658ce9428ddfe5376b95dada776bfbe91c85e0bd1946eb03c
+safety-03,pdfs/safety-03.pdf,https://ena.lpnu.ua/bitstreams/34f5a8fc-d6b2-4b6d-b321-c8e429c480d1/download,2025,unknown,16,17,body_1,263,e9a27a3620a968597d42e68f495979bd47926032e48cc5361228e179579aeb01

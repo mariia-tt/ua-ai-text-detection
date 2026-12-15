@@ -227,14 +227,22 @@ def main():
     os.execv(sys.executable, [sys.executable, "-I", str(Path(__file__).resolve()), *sys.argv[1:], "--infer_from", str(ckpt)])
 
 
+def load_checkpoint(model_id, checkpoint, dev, *, require_all=False):
+    tok = AutoTokenizer.from_pretrained(model_id, use_fast=model_id != "microsoft/mdeberta-v3-base")
+    model = AutoModelForSequenceClassification.from_pretrained(model_id, num_labels=2)
+    missing, unexpected = model.load_state_dict(
+        torch.load(checkpoint, map_location="cpu", weights_only=True), strict=False,
+    )
+    required = {name for name, _ in model.named_parameters() if require_all or "classifier" in name}
+    missing_required = required.intersection(missing)
+    if unexpected or missing_required:
+        raise ValueError(f"Incompatible checkpoint {checkpoint}: missing={sorted(missing_required)}, unexpected={unexpected}")
+    return model.to(dev).eval(), tok
+
+
 def infer(a, dev, val_out, test, extra, precision):
     d = Path(a.infer_from)
-    tok = AutoTokenizer.from_pretrained(a.model, use_fast=a.model != "microsoft/mdeberta-v3-base")
-    model = AutoModelForSequenceClassification.from_pretrained(a.model, num_labels=2)
-    missing, unexpected = model.load_state_dict(torch.load(d, map_location="cpu"), strict=False)
-    assert not unexpected, unexpected
-    assert all(not p.requires_grad or n not in missing for n, p in model.named_parameters() if "classifier" in n)
-    model = model.to(dev).eval()
+    model, tok = load_checkpoint(a.model, d, dev, require_all=a.train_emb)
     ti = time.time()
     preds = {}
     for rows in (val_out, test, extra):

@@ -126,6 +126,15 @@ def build_prompt(domain, topic, n_words, examples):
 
 META_PHRASES = re.compile(r"^\s*(ось|звісно|звичайно|безумовно|гаразд)\b.{0,60}[:!]|сподіваюся,|згенерован", re.I | re.M)
 MARKDOWN = re.compile(r"^\s*(#|\*\s|•)|\*\*", re.M)
+# Parts of a full court decision that the human fragments never contain (0 of 100 human, 0 of 200 Claude
+# court texts; 0 hits in all news/fiction data). MamayLM zero-shot often writes them, and the `title` check
+# misses spaced-out capitals ("У Х В А Л А") and "ВСТАНОВИВ:" in the middle of the text. Added 2026-12-15.
+COURT_HEADER = re.compile(
+    r"^\s*(?:[А-ЯІЇЄҐ]\s){3,}[А-ЯІЇЄҐ]"
+    r"|ІМЕНЕМ\s+УКРАЇНИ|Іменем\s+України"
+    r"|^\s*(?:УХВАЛА|РІШЕННЯ|ПОСТАНОВА|ВИРОК|Ухвала суду|Вирок|Рішення)\s*$"
+    r"|^\s*Справа\s*№"
+    r"|ВСТАНОВИ(?:В|ЛА|Л)\s*:", re.M)
 
 
 def shingles(text, n=8):
@@ -183,6 +192,8 @@ def find_problems(text, target_words, reference_texts, topic, tolerance):
         problems.append("meta phrase")
     if MARKDOWN.search(text):
         problems.append("markdown")
+    if COURT_HEADER.search(text):
+        problems.append("court header")
     text_shingles = shingles(text)
     for ref in reference_texts:
         if text_shingles & shingles(ref):
