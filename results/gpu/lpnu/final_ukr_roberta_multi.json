@@ -1,0 +1,213 @@
+{
+  "encoder": "final_ukr_roberta_multi",
+  "threshold_from_val": 5.619140625,
+  "by_provenance": {
+    "unknown": {
+      "n": 20,
+      "n_above_threshold": 10,
+      "above_threshold": 0.5
+    }
+  },
+  "excerpts": [
+    {
+      "id": "thesis:it-01:body_1:1",
+      "document_id": "thesis:it-01",
+      "source": "https://ena.lpnu.ua/bitstreams/e3fdea67-4f44-47d4-92d9-4e62ce4046d4/download",
+      "provenance": "unknown",
+      "n_words": 222,
+      "text_sha256": "6e780387de4e1f5961c9038d27d8039ec9ba7e8a1135100d4410c16b074bf181",
+      "score": 5.662109375,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:it-01:body_1:2",
+      "document_id": "thesis:it-01",
+      "source": "https://ena.lpnu.ua/bitstreams/e3fdea67-4f44-47d4-92d9-4e62ce4046d4/download",
+      "provenance": "unknown",
+      "n_words": 223,
+      "text_sha256": "1648df5008e385c5f01466e2192b81a34f9acf7d7392d2486b46b0515c67143a",
+      "score": 5.994140625,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:it-02:body_1:1",
+      "document_id": "thesis:it-02",
+      "source": "https://ena.lpnu.ua/bitstreams/fb894617-9ede-4040-b9d2-2e997b295daf/download",
+      "provenance": "unknown",
+      "n_words": 222,
+      "text_sha256": "486cfb6582ac5d9a473a21a34f5ce82f21484f4324062bfea1f01b2910bcfca1",
+      "score": -1.188720703125,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:it-02:body_1:2",
+      "document_id": "thesis:it-02",
+      "source": "https://ena.lpnu.ua/bitstreams/fb894617-9ede-4040-b9d2-2e997b295daf/download",
+      "provenance": "unknown",
+      "n_words": 223,
+      "text_sha256": "425ea551fd5a34e85b0a643153c158a96279c63f3ffa28fb73071d271457ce20",
+      "score": -3.2998046875,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:it-03:body_1:1",
+      "document_id": "thesis:it-03",
+      "source": "https://ena.lpnu.ua/bitstreams/ad8766d7-6b44-4afb-b137-405287ba1f23/download",
+      "provenance": "unknown",
+      "n_words": 277,
+      "text_sha256": "a416881f84e9656d6cdce0d33c550bc28f482d26d31786d1e705c44b00906118",
+      "score": 4.2841796875,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:it-03:body_1:2",
+      "document_id": "thesis:it-03",
+      "source": "https://ena.lpnu.ua/bitstreams/ad8766d7-6b44-4afb-b137-405287ba1f23/download",
+      "provenance": "unknown",
+      "n_words": 278,
+      "text_sha256": "f4a8fc90e510c16ee66dc59bf846dd73ccf285948d90b5fac7a91eddede5a585",
+      "score": 6.21484375,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:mgmt-01:body_1:1",
+      "document_id": "thesis:mgmt-01",
+      "source": "https://ena.lpnu.ua/bitstreams/faa423d6-ab02-4400-8d49-080bac317cff/download",
+      "provenance": "unknown",
+      "n_words": 225,
+      "text_sha256": "43caa80db81d857dd040b407a1fe0c8c021b6a2863d0fdc47257162af57f0a77",
+      "score": 5.8515625,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:mgmt-01:body_2:1",
+      "document_id": "thesis:mgmt-01",
+      "source": "https://ena.lpnu.ua/bitstreams/faa423d6-ab02-4400-8d49-080bac317cff/download",
+      "provenance": "unknown",
+      "n_words": 198,
+      "text_sha256": "253df12dc6ac15681916b2825201d54acdb7245fa6e90a8c32fc20dfe2d456e0",
+      "score": -1.70703125,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:mgmt-02:body_1:1",
+      "document_id": "thesis:mgmt-02",
+      "source": "https://ena.lpnu.ua/bitstreams/2a5b21fe-9119-4ab9-ac1d-d72471eb7b6a/download",
+      "provenance": "unknown",
+      "n_words": 260,
+      "text_sha256": "0b078d756e08345980006aebeece39a0be07526e008cecaf6040e829fb3296a7",
+      "score": 6.052734375,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:mgmt-02:body_1:2",
+      "document_id": "thesis:mgmt-02",
+      "source": "https://ena.lpnu.ua/bitstreams/2a5b21fe-9119-4ab9-ac1d-d72471eb7b6a/download",
+      "provenance": "unknown",
+      "n_words": 261,
+      "text_sha256": "810224eab614bfd5241ec263ee2318d137773d6ee4d8bc48a334f3de0f7cf136",
+      "score": 6.33203125,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:mgmt-03:body_1:1",
+      "document_id": "thesis:mgmt-03",
+      "source": "https://ena.lpnu.ua/bitstreams/a7e3e2f8-432d-4195-853c-2f00d8c7924e/download",
+      "provenance": "unknown",
+      "n_words": 263,
+      "text_sha256": "ee1df552e2367f668d201202ba4060c9bbd0b5a7153da76dd21c638e749a29a0",
+      "score": 6.306640625,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:mgmt-03:body_2:1",
+      "document_id": "thesis:mgmt-03",
+      "source": "https://ena.lpnu.ua/bitstreams/a7e3e2f8-432d-4195-853c-2f00d8c7924e/download",
+      "provenance": "unknown",
+      "n_words": 230,
+      "text_sha256": "5c14d80e265f11f7db505ab5427b7fa4a2224e68cb1df4170b25543a263ae917",
+      "score": 5.876953125,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:psy-01:body_1:1",
+      "document_id": "thesis:psy-01",
+      "source": "https://ena.lpnu.ua/bitstreams/218fa1bc-029f-4e07-b2b7-91ec255cf8fb/download",
+      "provenance": "unknown",
+      "n_words": 236,
+      "text_sha256": "e4fedc092feef91f7da0f15cec77e4e01e1cf2f9d587386de2a85db5a7427f3f",
+      "score": 6.26171875,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:psy-01:body_1:2",
+      "document_id": "thesis:psy-01",
+      "source": "https://ena.lpnu.ua/bitstreams/218fa1bc-029f-4e07-b2b7-91ec255cf8fb/download",
+      "provenance": "unknown",
+      "n_words": 237,
+      "text_sha256": "8c7b0dc3e5e00f2a8b164e6d62cc398af352e1cb70b7ff58287ba2bf325f1693",
+      "score": -5.904296875,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:safety-01:body_1:1",
+      "document_id": "thesis:safety-01",
+      "source": "https://ena.lpnu.ua/bitstreams/6519427c-3160-4405-8867-98dd73d47019/download",
+      "provenance": "unknown",
+      "n_words": 214,
+      "text_sha256": "019ff82963c4acd8e0ea45a289b43d0bf48f4f5785c7311e6f0693be6183568d",
+      "score": 5.58203125,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:safety-01:body_1:2",
+      "document_id": "thesis:safety-01",
+      "source": "https://ena.lpnu.ua/bitstreams/6519427c-3160-4405-8867-98dd73d47019/download",
+      "provenance": "unknown",
+      "n_words": 214,
+      "text_sha256": "4c7e8c9dddceb8d4f95283b4726b1c59cc0067c48eba11f36a8d84267f38cf1a",
+      "score": -6.361328125,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:safety-02:body_1:1",
+      "document_id": "thesis:safety-02",
+      "source": "https://ena.lpnu.ua/bitstreams/afc18bf8-a204-4c1b-bf46-bdafc77c7120/download",
+      "provenance": "unknown",
+      "n_words": 199,
+      "text_sha256": "5cfea9796f3e065967fb53a245c60c6d74b50810bed12a56a4df7e2c083c826b",
+      "score": 6.39453125,
+      "above_threshold": true
+    },
+    {
+      "id": "thesis:safety-02:body_2:1",
+      "document_id": "thesis:safety-02",
+      "source": "https://ena.lpnu.ua/bitstreams/afc18bf8-a204-4c1b-bf46-bdafc77c7120/download",
+      "provenance": "unknown",
+      "n_words": 252,
+      "text_sha256": "07f329504597d08ef66efffd9b46a85d33c3e25228a3c8f7953e93edde55e90d",
+      "score": 3.578125,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:safety-03:body_1:1",
+      "document_id": "thesis:safety-03",
+      "source": "https://ena.lpnu.ua/bitstreams/34f5a8fc-d6b2-4b6d-b321-c8e429c480d1/download",
+      "provenance": "unknown",
+      "n_words": 230,
+      "text_sha256": "ff4d1a5569ec8063557c0f963634d61ddf8dc4932ddbda0e3d0582052d6a9e05",
+      "score": 1.58056640625,
+      "above_threshold": false
+    },
+    {
+      "id": "thesis:safety-03:body_1:2",
+      "document_id": "thesis:safety-03",
+      "source": "https://ena.lpnu.ua/bitstreams/34f5a8fc-d6b2-4b6d-b321-c8e429c480d1/download",
+      "provenance": "unknown",
+      "n_words": 231,
+      "text_sha256": "ba672336bcf221bb1ac4ce45f75a6b497fbd3531c35ed58a6a791ea46b5ce8f2",
+      "score": 5.4375,
+      "above_threshold": false
+    }
+  ]
+}

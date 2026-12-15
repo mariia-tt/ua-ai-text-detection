@@ -1,0 +1,74 @@
+{
+ "name": "final_xlmr",
+ "model": "FacebookAI/xlm-roberta-base",
+ "args": {
+  "model": "FacebookAI/xlm-roberta-base",
+  "name": "final_xlmr",
+  "epochs": 4,
+  "lr": 2e-05,
+  "bs": 1,
+  "accum": 16,
+  "max_len": 384,
+  "warmup": 0.1,
+  "wd": 0.01,
+  "seed": 42,
+  "train_domains": null,
+  "test_domain": null,
+  "no_save": false,
+  "train_emb": true,
+  "grad_ckpt": true,
+  "device": "cuda",
+  "precision": "fp16",
+  "infer_from": null
+ },
+ "device": "cuda",
+ "class_weights": [
+  1.5,
+  0.75
+ ],
+ "n_train": 720,
+ "trainable_params": 278045186,
+ "epochs": [
+  {
+   "epoch": 1,
+   "train_loss": 0.7048619083025389,
+   "val_loss": 0.6628566368483007,
+   "val_auroc": 0.7645703125000001,
+   "val_macro_f1@0.5": 0.7292755358088354,
+   "epoch_train_sec": 36.0,
+   "epoch_total_sec": 37.9
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.49341749783553596,
+   "val_loss": 0.5905988505614611,
+   "val_auroc": 0.9192578124999999,
+   "val_macro_f1@0.5": 0.7998873239436619,
+   "epoch_train_sec": 34.5,
+   "epoch_total_sec": 36.2
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.23477457416075695,
+   "val_loss": 0.7598076523165218,
+   "val_auroc": 0.944921875,
+   "val_macro_f1@0.5": 0.8107042253521126,
+   "epoch_train_sec": 35.3,
+   "epoch_total_sec": 37.0
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.11536902929462182,
+   "val_loss": 1.1549794998553504,
+   "val_auroc": 0.9251562499999999,
+   "val_macro_f1@0.5": 0.7427039904705182,
+   "epoch_train_sec": 35.9,
+   "epoch_total_sec": 37.6
+  }
+ ],
+ "train_wall_sec": 152.6,
+ "best_epoch": 3,
+ "peak_cuda_allocated_bytes": 6005607424,
+ "peak_cuda_reserved_bytes": 6199181312,
+ "inference_sec": 12.6
+}

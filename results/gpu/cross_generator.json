@@ -1,0 +1,210 @@
+{
+ "tfidf": {
+  "encoder": "TF-IDF + LogReg",
+  "train": "Claude",
+  "threshold": 0.5859292051029159,
+  "fpr_test": 0.0625,
+  "fpr_human_extra": 0.05417024935511608,
+  "tpr@1fpr_claude": 0.85,
+  "claude": {
+   "n": 160,
+   "auroc": 0.99453125,
+   "macro_f1": 0.9485971300064253,
+   "recall": 0.9625
+  },
+  "mamay": {
+   "n": 148,
+   "auroc": 0.8791385135135135,
+   "macro_f1": 0.662274205028567,
+   "recall": 0.5135135135135135
+  },
+  "qwen": {
+   "n": 157,
+   "auroc": 0.9714968152866242,
+   "macro_f1": 0.8782742681047766,
+   "recall": 0.8598726114649682
+  }
+ },
+ "tfidf_multi": {
+  "encoder": "TF-IDF + LogReg",
+  "train": "Claude + MamayLM",
+  "threshold": 0.5896814675821307,
+  "fpr_test": 0.225,
+  "fpr_human_extra": 0.1590713671539123,
+  "tpr@1fpr_claude": 0.7,
+  "claude": {
+   "n": 160,
+   "auroc": 0.9785937499999999,
+   "macro_f1": 0.8962429233144622,
+   "recall": 0.98125
+  },
+  "mamay": {
+   "n": 148,
+   "auroc": 0.9777871621621621,
+   "macro_f1": 0.8938241490187382,
+   "recall": 0.9797297297297297
+  },
+  "qwen": {
+   "n": 157,
+   "auroc": 0.9942675159235669,
+   "macro_f1": 0.9095112845749194,
+   "recall": 1.0
+  }
+ },
+ "final_mdeberta": {
+  "encoder": "mDeBERTa-v3",
+  "train": "Claude",
+  "threshold": 4.15625,
+  "fpr_test": 0.0875,
+  "fpr_human_extra": 0.051590713671539126,
+  "tpr@1fpr_claude": 0.8,
+  "claude": {
+   "n": 160,
+   "auroc": 0.965078125,
+   "macro_f1": 0.9433917760830255,
+   "recall": 0.96875
+  },
+  "mamay": {
+   "n": 148,
+   "auroc": 0.8946368243243245,
+   "macro_f1": 0.75953125,
+   "recall": 0.6824324324324325
+  },
+  "qwen": {
+   "n": 157,
+   "auroc": 0.9218152866242039,
+   "macro_f1": 0.8026936525262243,
+   "recall": 0.7579617834394905
+  }
+ },
+ "final_mdeberta_multi": {
+  "encoder": "mDeBERTa-v3",
+  "train": "Claude + MamayLM",
+  "threshold": 3.5390625,
+  "fpr_test": 0.15,
+  "fpr_human_extra": 0.0705073086844368,
+  "tpr@1fpr_claude": 0.71875,
+  "claude": {
+   "n": 160,
+   "auroc": 0.967421875,
+   "macro_f1": 0.9094789081885857,
+   "recall": 0.95625
+  },
+  "mamay": {
+   "n": 148,
+   "auroc": 0.9457770270270269,
+   "macro_f1": 0.8799873670912728,
+   "recall": 0.9121621621621622
+  },
+  "qwen": {
+   "n": 157,
+   "auroc": 0.9596337579617834,
+   "macro_f1": 0.8955696202531646,
+   "recall": 0.9363057324840764
+  }
+ },
+ "final_ukr_roberta": {
+  "encoder": "ukr-roberta",
+  "train": "Claude",
+  "threshold": 4.78125,
+  "fpr_test": 0.125,
+  "fpr_human_extra": 0.1349957007738607,
+  "tpr@1fpr_claude": 0.58125,
+  "claude": {
+   "n": 160,
+   "auroc": 0.9498046875,
+   "macro_f1": 0.8802854731026015,
+   "recall": 0.9
+  },
+  "mamay": {
+   "n": 148,
+   "auroc": 0.8586570945945946,
+   "macro_f1": 0.7286508633304067,
+   "recall": 0.6554054054054054
+  },
+  "qwen": {
+   "n": 157,
+   "auroc": 0.9265525477707006,
+   "macro_f1": 0.8582016096346476,
+   "recall": 0.8662420382165605
+  }
+ },
+ "final_ukr_roberta_multi": {
+  "encoder": "ukr-roberta",
+  "train": "Claude + MamayLM",
+  "threshold": 5.619140625,
+  "fpr_test": 0.175,
+  "fpr_human_extra": 0.18572656921754085,
+  "tpr@1fpr_claude": 0.5875,
+  "claude": {
+   "n": 160,
+   "auroc": 0.9461328124999999,
+   "macro_f1": 0.8687499999999999,
+   "recall": 0.9125
+  },
+  "mamay": {
+   "n": 148,
+   "auroc": 0.9311655405405405,
+   "macro_f1": 0.878576145538206,
+   "recall": 0.9256756756756757
+  },
+  "qwen": {
+   "n": 157,
+   "auroc": 0.965923566878981,
+   "macro_f1": 0.9307133311059137,
+   "recall": 1.0
+  }
+ },
+ "final_xlmr": {
+  "encoder": "XLM-R",
+  "train": "Claude",
+  "threshold": 3.7470703125,
+  "fpr_test": 0.175,
+  "fpr_human_extra": 0.1289767841788478,
+  "tpr@1fpr_claude": 0.41875,
+  "claude": {
+   "n": 160,
+   "auroc": 0.94234375,
+   "macro_f1": 0.8730382648562864,
+   "recall": 0.91875
+  },
+  "mamay": {
+   "n": 148,
+   "auroc": 0.8629645270270272,
+   "macro_f1": 0.783877538672529,
+   "recall": 0.777027027027027
+  },
+  "qwen": {
+   "n": 157,
+   "auroc": 0.9593550955414013,
+   "macro_f1": 0.9214060686453325,
+   "recall": 0.9872611464968153
+  }
+ },
+ "final_xlmr_multi": {
+  "encoder": "XLM-R",
+  "train": "Claude + MamayLM",
+  "threshold": -0.30023193359375,
+  "fpr_test": 0.525,
+  "fpr_human_extra": 0.3766122098022356,
+  "tpr@1fpr_claude": 0.325,
+  "claude": {
+   "n": 160,
+   "auroc": 0.8668359375,
+   "macro_f1": 0.7513754920693386,
+   "recall": 0.98125
+  },
+  "mamay": {
+   "n": 148,
+   "auroc": 0.8327702702702703,
+   "macro_f1": 0.7258297258297258,
+   "recall": 0.9459459459459459
+  },
+  "qwen": {
+   "n": 157,
+   "auroc": 0.9533837579617834,
+   "macro_f1": 0.763045134260141,
+   "recall": 1.0
+  }
+ }
+}

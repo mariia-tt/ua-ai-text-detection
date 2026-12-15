@@ -1,0 +1,128 @@
+{
+ "detector": "final_xlmr_lodo_wikipedia",
+ "threshold": 2.5703125,
+ "threshold_source": "val_macro_f1",
+ "test": {
+  "n": 60,
+  "n_ai": 40,
+  "auroc": 0.96625,
+  "macro_f1": 0.32950770160072484,
+  "precision_ai": 1.0,
+  "recall_ai": 0.075,
+  "f1_ai": 0.13953488372093023,
+  "tpr@1fpr": 0.875,
+  "tpr@5fpr": 0.875,
+  "fpr": 0.0,
+  "ece": 0.19510070315251743
+ },
+ "ci95": {
+  "auroc": [
+   0.9225,
+   1.0
+  ],
+  "macro_f1": [
+   0.25,
+   0.40070505287896596
+  ],
+  "tpr@1fpr": [
+   0.725,
+   1.0
+  ],
+  "tpr@5fpr": [
+   0.725,
+   1.0
+  ]
+ },
+ "fpr_human_by_domain": {
+  "wikipedia": {
+   "n": 350,
+   "fpr": 0.0
+  }
+ },
+ "slices": {
+  "wikipedia|zero_shot": {
+   "n": 40,
+   "n_ai": 20,
+   "auroc": 0.97,
+   "macro_f1": 0.4357366771159875,
+   "precision_ai": 1.0,
+   "recall_ai": 0.1,
+   "f1_ai": 0.18181818181818182,
+   "tpr@1fpr": 0.9,
+   "tpr@5fpr": 0.9,
+   "fpr": 0.0
+  },
+  "wikipedia|few_shot": {
+   "n": 40,
+   "n_ai": 20,
+   "auroc": 0.9625,
+   "macro_f1": 0.38660209846650523,
+   "precision_ai": 1.0,
+   "recall_ai": 0.05,
+   "f1_ai": 0.09523809523809523,
+   "tpr@1fpr": 0.85,
+   "tpr@5fpr": 0.85,
+   "fpr": 0.0
+  },
+  "ALL|zero_shot": {
+   "n": 40,
+   "n_ai": 20,
+   "auroc": 0.97,
+   "macro_f1": 0.4357366771159875,
+   "precision_ai": 1.0,
+   "recall_ai": 0.1,
+   "f1_ai": 0.18181818181818182,
+   "tpr@1fpr": 0.9,
+   "tpr@5fpr": 0.9,
+   "fpr": 0.0
+  },
+  "ALL|few_shot": {
+   "n": 40,
+   "n_ai": 20,
+   "auroc": 0.9625,
+   "macro_f1": 0.38660209846650523,
+   "precision_ai": 1.0,
+   "recall_ai": 0.05,
+   "f1_ai": 0.09523809523809523,
+   "tpr@1fpr": 0.85,
+   "tpr@5fpr": 0.85,
+   "fpr": 0.0
+  },
+  "len|0-200": {
+   "n": 7,
+   "n_ai": 6,
+   "auroc": 1.0,
+   "macro_f1": 0.2857142857142857,
+   "precision_ai": 1.0,
+   "recall_ai": 0.16666666666666666,
+   "f1_ai": 0.2857142857142857,
+   "tpr@1fpr": 1.0,
+   "tpr@5fpr": 1.0,
+   "fpr": 0.0
+  },
+  "len|200-300": {
+   "n": 44,
+   "n_ai": 28,
+   "auroc": 0.9776785714285714,
+   "macro_f1": 0.3425287356321839,
+   "precision_ai": 1.0,
+   "recall_ai": 0.07142857142857142,
+   "f1_ai": 0.13333333333333333,
+   "tpr@1fpr": 0.8928571428571429,
+   "tpr@5fpr": 0.8928571428571429,
+   "fpr": 0.0
+  },
+  "len|300-600": {
+   "n": 9,
+   "n_ai": 6,
+   "auroc": 0.8333333333333334,
+   "macro_f1": 0.25,
+   "precision_ai": 0.0,
+   "recall_ai": 0.0,
+   "f1_ai": 0.0,
+   "tpr@1fpr": 0.6666666666666666,
+   "tpr@5fpr": 0.6666666666666666,
+   "fpr": 0.0
+  }
+ }
+}

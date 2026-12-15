@@ -1,0 +1,158 @@
+{
+  "overall": {
+    "n": 180,
+    "detected_en": 101,
+    "detected_uk_translation": 29,
+    "recall_en": 0.5611111111111111,
+    "recall_uk_translation": 0.16111111111111112
+  },
+  "by_generator": {
+    "claude-fable-5": {
+      "n": 10,
+      "detected_en": 5,
+      "detected_uk_translation": 1,
+      "recall_en": 0.5,
+      "recall_uk_translation": 0.1
+    },
+    "claude-opus-4-6": {
+      "n": 10,
+      "detected_en": 6,
+      "detected_uk_translation": 0,
+      "recall_en": 0.6,
+      "recall_uk_translation": 0.0
+    },
+    "claude-opus-4-8": {
+      "n": 10,
+      "detected_en": 6,
+      "detected_uk_translation": 1,
+      "recall_en": 0.6,
+      "recall_uk_translation": 0.1
+    },
+    "claude-opus-5": {
+      "n": 10,
+      "detected_en": 4,
+      "detected_uk_translation": 4,
+      "recall_en": 0.4,
+      "recall_uk_translation": 0.4
+    },
+    "claude-sonnet-5": {
+      "n": 10,
+      "detected_en": 7,
+      "detected_uk_translation": 2,
+      "recall_en": 0.7,
+      "recall_uk_translation": 0.2
+    },
+    "gemini-3.1-pro-preview": {
+      "n": 10,
+      "detected_en": 7,
+      "detected_uk_translation": 0,
+      "recall_en": 0.7,
+      "recall_uk_translation": 0.0
+    },
+    "gemini-3.6-flash": {
+      "n": 10,
+      "detected_en": 6,
+      "detected_uk_translation": 2,
+      "recall_en": 0.6,
+      "recall_uk_translation": 0.2
+    },
+    "gemini-3.7-flash": {
+      "n": 10,
+      "detected_en": 2,
+      "detected_uk_translation": 1,
+      "recall_en": 0.2,
+      "recall_uk_translation": 0.1
+    },
+    "gemini-3.8-flash": {
+      "n": 10,
+      "detected_en": 4,
+      "detected_uk_translation": 0,
+      "recall_en": 0.4,
+      "recall_uk_translation": 0.0
+    },
+    "glm-5.3": {
+      "n": 10,
+      "detected_en": 6,
+      "detected_uk_translation": 1,
+      "recall_en": 0.6,
+      "recall_uk_translation": 0.1
+    },
+    "glm-5.3-flash": {
+      "n": 10,
+      "detected_en": 4,
+      "detected_uk_translation": 2,
+      "recall_en": 0.4,
+      "recall_uk_translation": 0.2
+    },
+    "gpt-5.5": {
+      "n": 10,
+      "detected_en": 7,
+      "detected_uk_translation": 2,
+      "recall_en": 0.7,
+      "recall_uk_translation": 0.2
+    },
+    "gpt-5.6-luna": {
+      "n": 10,
+      "detected_en": 7,
+      "detected_uk_translation": 3,
+      "recall_en": 0.7,
+      "recall_uk_translation": 0.3
+    },
+    "gpt-5.6-sol": {
+      "n": 10,
+      "detected_en": 6,
+      "detected_uk_translation": 1,
+      "recall_en": 0.6,
+      "recall_uk_translation": 0.1
+    },
+    "gpt-5.6-terra": {
+      "n": 10,
+      "detected_en": 6,
+      "detected_uk_translation": 3,
+      "recall_en": 0.6,
+      "recall_uk_translation": 0.3
+    },
+    "gpt-6-astra": {
+      "n": 10,
+      "detected_en": 9,
+      "detected_uk_translation": 2,
+      "recall_en": 0.9,
+      "recall_uk_translation": 0.2
+    },
+    "kimi-k3": {
+      "n": 10,
+      "detected_en": 3,
+      "detected_uk_translation": 1,
+      "recall_en": 0.3,
+      "recall_uk_translation": 0.1
+    },
+    "qwen3.8-max": {
+      "n": 10,
+      "detected_en": 6,
+      "detected_uk_translation": 3,
+      "recall_en": 0.6,
+      "recall_uk_translation": 0.3
+    }
+  },
+  "encoder": "final_mdeberta",
+  "translator": "facebook/nllb-200-3.3B",
+  "translation_unit": "one sentence at a time",
+  "threshold_from_val": 4.15625,
+  "n_prompts": 10,
+  "prompt_ids": [
+    "kaggle:p012",
+    "kaggle:p024",
+    "kaggle:p067",
+    "kaggle:p089",
+    "kaggle:p092",
+    "kaggle:p107",
+    "kaggle:p113",
+    "kaggle:p115",
+    "kaggle:p128",
+    "kaggle:p134"
+  ],
+  "n_translation_language_check_failed": 0,
+  "n_translation_sources_truncated": 0,
+  "n_translation_at_generation_limit": 0,
+  "n_translation_under_60pct_words": 0
+}

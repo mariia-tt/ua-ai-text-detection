@@ -117,6 +117,8 @@ python -m scripts.detectors.llm_judge_eval                # відповіді L
 python -m scripts.evaluation.make_report_tables     # results/report_tables.md, results/summary_all.csv
 python -m scripts.evaluation.robustness_stats       # парний bootstrap, TPR@1%FPR на 1243 людських текстах
 python -m scripts.evaluation.eval_cross_generator   # Claude проти MamayLM
+python -m scripts.evaluation.eval_tfidf_generators  # TF-IDF на тих самих тестах, що й GPU-енкодери
+python -m scripts.evaluation.eval_gpu_encoders      # TF-IDF і GPU-енкодери: Claude, MamayLM, Qwen (results/gpu/)
 python -m scripts.evaluation.quality.embed && python -m scripts.evaluation.quality.quality_metrics
 ```
 
@@ -141,15 +143,33 @@ python -m scripts.evaluation.quality.embed && python -m scripts.evaluation.quali
 | Binoculars (Qwen2.5-0.5B) | 0.654 | 0.04 |
 | Англомовний готовий детектор (chatgpt-detector-roberta) | 0.516 | 0.00 |
 
-Повна таблиця з інтервалами й LLM-суддями: [results/report_tables.md](results/report_tables.md).
+Повна таблиця з інтервалами й LLM-суддями: [results/report_tables.md](results/report_tables.md). Енкодери в цій таблиці навчені з лімітом пам'яті на Mac M1 (заморожені ембединги).
+
+### Навчання на одному і на двох генераторах
+
+TF-IDF і енкодери, повністю навчені на GPU (4 епохи, 384 токени, один запуск на модель). У клітинках AUROC проти тих самих 80 людських текстів; Qwen не бачила жодна модель.
+
+| Модель | Навчання | Claude | MamayLM | Qwen | FPR на 1163 людських текстах |
+|---|---|---|---|---|---|
+| TF-IDF + LogReg | Claude | **0.995** | 0.879 | 0.971 | 5.4% |
+| TF-IDF + LogReg | Claude + MamayLM | 0.979 | **0.978** | **0.994** | 15.9% |
+| mDeBERTa-v3 | Claude | 0.965 | 0.895 | 0.922 | 5.2% |
+| mDeBERTa-v3 | Claude + MamayLM | 0.967 | 0.946 | 0.960 | 7.1% |
+| ukr-roberta | Claude | 0.950 | 0.859 | 0.927 | 13.5% |
+| ukr-roberta | Claude + MamayLM | 0.946 | 0.931 | 0.966 | 18.6% |
+| XLM-R | Claude | 0.942 | 0.863 | 0.959 | 12.9% |
+| XLM-R | Claude + MamayLM | 0.867 | 0.833 | 0.953 | 37.7% |
+
+Recall, зовнішні тести (Name That LLM, дипломи) й обмеження: [docs/final_results.md](docs/final_results.md). Передбачення й метрики: `results/gpu/`.
 
 Основні спостереження:
 - Готові детектори, навчені на іншомовних даних, погано переносяться на українську.
 - Few-shot генерація значно знижує якість більшості детекторів, але не TF-IDF.
-- На новому генераторі якість падає: TF-IDF дає 0.999 на Claude і 0.81 на MamayLM. Навчання на обох генераторах повертає 0.95–0.98.
-- На жанрі, якого не було в навчанні, теж є просідання: на художній прозі TF-IDF дає 0.82.
+- На новому генераторі якість падає: TF-IDF, навчений на Claude, дає 0.995 на Claude і 0.879 на MamayLM. Після навчання на обох генераторах виходить 0.98 на обох і 0.994 на Qwen, але хибних спрацювань стає втричі більше.
+- Енкодери, навчені лише на Claude, знаходять 66–78% текстів MamayLM. Додавання MamayLM у навчання допомогло mDeBERTa й ukr-roberta, зокрема на Qwen, але збільшило частку хибних спрацювань. XLM-R після цього став гіршим.
+- На жанрі, якого не було в навчанні, теж є просідання: на художній прозі TF-IDF дає 0.82, XLM-R 0.74. Поріг з інших жанрів переноситься погано: на Вікіпедії XLM-R знаходить лише 7.5% AI-текстів.
 
-Що ще в роботі: повне навчання енкодерів на GPU (XLM-R, ukr-roberta, mDeBERTa), LODO для XLM-R, перевірка часового зсуву на людських текстах після 2023 року, оцінка людьми.
+Що ще в роботі: перевірка часового зсуву на людських текстах після 2023 року, оцінка людьми.
 
 ## Зовнішні дані
 

@@ -7,7 +7,8 @@ from pathlib import Path
 from .data import ROOT, digest, thesis_rows, write_json
 
 GPU_RESULTS = ROOT / "results/final_local/gpu"
-ENCODERS = ("final_xlmr", "final_ukr_roberta", "final_mdeberta")
+ENCODERS = ("final_xlmr", "final_ukr_roberta", "final_mdeberta",
+            "final_xlmr_multi", "final_ukr_roberta_multi", "final_mdeberta_multi")
 TFIDF_MODEL = ROOT / "results/final_local/demo.joblib"
 
 

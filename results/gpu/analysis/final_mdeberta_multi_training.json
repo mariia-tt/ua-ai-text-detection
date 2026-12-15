@@ -1,0 +1,74 @@
+{
+ "name": "final_mdeberta_multi",
+ "model": "microsoft/mdeberta-v3-base",
+ "args": {
+  "model": "microsoft/mdeberta-v3-base",
+  "name": "final_mdeberta_multi",
+  "epochs": 4,
+  "lr": 2e-05,
+  "bs": 1,
+  "accum": 16,
+  "max_len": 384,
+  "warmup": 0.1,
+  "wd": 0.01,
+  "seed": 42,
+  "train_domains": null,
+  "test_domain": null,
+  "no_save": false,
+  "train_emb": true,
+  "grad_ckpt": true,
+  "device": "cuda",
+  "precision": "bf16",
+  "infer_from": null
+ },
+ "device": "cuda",
+ "class_weights": [
+  2.4083333015441895,
+  0.6310043931007385
+ ],
+ "n_train": 1156,
+ "trainable_params": 278810882,
+ "epochs": [
+  {
+   "epoch": 1,
+   "train_loss": 0.6367893651946348,
+   "val_loss": 0.6099512077223038,
+   "val_auroc": 0.9500407166123779,
+   "val_macro_f1@0.5": 0.7700237701529558,
+   "epoch_train_sec": 86.3,
+   "epoch_total_sec": 91.2
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.35955217363680214,
+   "val_loss": 0.6622393795190432,
+   "val_auroc": 0.9689535830618893,
+   "val_macro_f1@0.5": 0.8079404466501241,
+   "epoch_train_sec": 86.1,
+   "epoch_total_sec": 90.9
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.17079146531969228,
+   "val_loss": 1.1505629632992607,
+   "val_auroc": 0.9466815960912052,
+   "val_macro_f1@0.5": 0.7900217031831336,
+   "epoch_train_sec": 85.1,
+   "epoch_total_sec": 89.9
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.0394305452904531,
+   "val_loss": 1.2416869589115267,
+   "val_auroc": 0.934548045602606,
+   "val_macro_f1@0.5": 0.8027522935779816,
+   "epoch_train_sec": 85.2,
+   "epoch_total_sec": 90.1
+  }
+ ],
+ "train_wall_sec": 364.6,
+ "best_epoch": 2,
+ "peak_cuda_allocated_bytes": 6043867136,
+ "peak_cuda_reserved_bytes": 6991904768,
+ "inference_sec": 24.3
+}

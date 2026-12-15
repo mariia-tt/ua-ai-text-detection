@@ -57,7 +57,7 @@ python -m scripts.final_project.gpu encoders --plan
 | 5 | `python -m scripts.final_project.gpu zeroshot --skip-extra` | Binoculars і Fast-DetectGPT на Qwen2.5-1.5B | 10–15 хв |
 | 6 | `python -m scripts.final_project.gpu pretrained --skip-extra` | готовий англомовний детектор roberta-base-openai-detector | 5 хв |
 
-Час орієнтовний, на реальних запусках ще не перевірений. Разом виходить 2–3 години. Якщо часу мало, обов'язкові пункти 1–3.
+Час для T4 орієнтовний. На RTX 4070 Laptop (8 ГБ) навчання без `--skip-extra` зайняло 2–5 хв на енкодер, mDeBERTa використовувала близько 7 ГБ. Разом на T4 виходить 2–3 години. Якщо часу мало, обов'язкові пункти 1–3.
 
 `--skip-extra` пропускає 1163 додаткові людські тексти при оцінці. Train, validation і test рахуються повністю. Якщо час дозволяє, запустіть без цього прапорця: додаткові тексти потрібні для TPR@1%FPR на 1243 людських текстах.
 
@@ -114,23 +114,26 @@ DETECTION_DIR=data/final/detection_multi DETECTION_RESULTS=results/final_local/g
 python -m scripts.evaluation.metrics results/final_local/gpu/preds/final_xlmr_multi.jsonl
 ```
 
-У train AI-текстів утричі більше, ніж людських (916 проти 240). Ваги класів у функції втрат це компенсують, а поріг підбирається на validation. `DETECTION_DIR` потрібен і для `metrics`: звідти беруться правильні мітки для текстів MamayLM. Тексти Qwen у навчання не додавати: це тест на генераторі, якого модель не бачила.
+Для інших енкодерів змініть `--model` і `--name` (`final_mdeberta_multi`, `final_ukr_roberta_multi`); для mDeBERTa використано `--precision bf16`. У теці є копія `human_extra.jsonl`: без неї скрипт мовчки пропускає 1163 додаткові людські тексти.
+
+У train AI-текстів майже вчетверо більше, ніж людських (916 проти 240). Ваги класів у функції втрат це компенсують (до 15.12.2026 вони не діяли при `--bs 1`, тож моделі, навчені раніше, треба перенавчити), а поріг підбирається на validation. `DETECTION_DIR` потрібен і для `metrics`: звідти беруться правильні мітки для текстів MamayLM. Тексти Qwen у навчання не додавати: це тест на генераторі, якого модель не бачила.
 
 ## 7. Що зберегти і закомітити
 
-Результати пишуться в `results/final_local/gpu/`, а ця тека ігнорується git. Після всіх запусків:
+Результати пишуться в `results/final_local/gpu/`, а ця тека ігнорується git. Потрібні файли копіюйте в `results/gpu/`:
 
 ```bash
-cp results/final_local/gpu/metrics/*.json results/metrics/
-cp results/final_local/gpu/preds/*.jsonl results/preds/
-cp results/final_local/gpu/analysis/*_training.json results/analysis/
-git add results/metrics results/preds results/analysis
-git commit -m "Add GPU encoder, LODO and zero-shot results"
-git push
+cp results/final_local/gpu/metrics/<name>.json results/gpu/metrics/
+cp results/final_local/gpu/preds/<name>*.jsonl results/gpu/preds/
+cp results/final_local/gpu/analysis/<name>_training.json results/gpu/analysis/
+python -m scripts.evaluation.eval_gpu_encoders   # таблиця Claude / MamayLM / Qwen
 ```
 
+Не копіюйте їх у `results/metrics/`: з цієї теки будується основна таблиця звіту, а тест моделей `_multi` містить ще й MamayLM.
+
+
 - Чекпойнти з `models/` **не комітити**: кожен важить від 0.35 до 1 ГБ.
-- У `results/analysis/<name>_training.json` є крива навчання (AUROC і loss на validation по епохах), час і пікова пам'ять GPU. Ці дані потрібні для слайдів і індивідуальних звітів.
+- У `results/gpu/analysis/<name>_training.json` є крива навчання (AUROC і loss на validation по епохах), час і пікова пам'ять GPU. Ці дані потрібні для слайдів і індивідуальних звітів.
 
 ## 8. Правила
 

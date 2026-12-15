@@ -156,7 +156,8 @@ def main():
     steps_per_epoch = math.ceil(len(train) / a.bs / a.accum)
     total = steps_per_epoch * a.epochs
     sch = get_linear_schedule_with_warmup(opt, int(a.warmup * total), total)
-    lossf = torch.nn.CrossEntropyLoss(weight=cw.to(dev))
+    # sum / batch size, not reduction="mean": mean divides by the batch weights, so with bs=1 class weights cancel out
+    lossf = torch.nn.CrossEntropyLoss(weight=cw.to(dev), reduction="sum")
     scaler = torch.amp.GradScaler("cuda", enabled=precision == torch.float16)
     rng = random.Random(a.seed)
 
@@ -174,7 +175,7 @@ def main():
             enc = {k: v.to(dev) for k, v in enc.items()}
             with torch.autocast(dev.type, dtype=precision, enabled=precision is not None):
                 logits = model(**enc).logits.float()
-                loss = lossf(logits, y.to(dev))
+                loss = lossf(logits, y.to(dev)) / len(y)
             scaler.scale(loss / a.accum).backward()
             tr_loss += loss.item()
             nb += 1

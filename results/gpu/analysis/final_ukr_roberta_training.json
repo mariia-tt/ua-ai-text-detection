@@ -1,0 +1,74 @@
+{
+ "name": "final_ukr_roberta",
+ "model": "youscan/ukr-roberta-base",
+ "args": {
+  "model": "youscan/ukr-roberta-base",
+  "name": "final_ukr_roberta",
+  "epochs": 4,
+  "lr": 2e-05,
+  "bs": 1,
+  "accum": 16,
+  "max_len": 384,
+  "warmup": 0.1,
+  "wd": 0.01,
+  "seed": 42,
+  "train_domains": null,
+  "test_domain": null,
+  "no_save": false,
+  "train_emb": true,
+  "grad_ckpt": true,
+  "device": "cuda",
+  "precision": "fp16",
+  "infer_from": null
+ },
+ "device": "cuda",
+ "class_weights": [
+  1.5,
+  0.75
+ ],
+ "n_train": 720,
+ "trainable_params": 125979650,
+ "epochs": [
+  {
+   "epoch": 1,
+   "train_loss": 0.5792243780206061,
+   "val_loss": 0.48058011666095507,
+   "val_auroc": 0.8789843749999999,
+   "val_macro_f1@0.5": 0.7665508684863523,
+   "epoch_train_sec": 24.3,
+   "epoch_total_sec": 25.9
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2433469043815017,
+   "val_loss": 0.4449501426376325,
+   "val_auroc": 0.9530859375,
+   "val_macro_f1@0.5": 0.8468347915594442,
+   "epoch_train_sec": 24.0,
+   "epoch_total_sec": 25.6
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.10751360985870835,
+   "val_loss": 0.5322225213652322,
+   "val_auroc": 0.9544140625,
+   "val_macro_f1@0.5": 0.8599005616055073,
+   "epoch_train_sec": 24.0,
+   "epoch_total_sec": 25.5
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.07602018983549594,
+   "val_loss": 0.785553852908682,
+   "val_auroc": 0.95890625,
+   "val_macro_f1@0.5": 0.8285714285714285,
+   "epoch_train_sec": 24.0,
+   "epoch_total_sec": 25.5
+  }
+ ],
+ "train_wall_sec": 104.5,
+ "best_epoch": 4,
+ "peak_cuda_allocated_bytes": 2358679552,
+ "peak_cuda_reserved_bytes": 2552233984,
+ "inference_sec": 11.0
+}

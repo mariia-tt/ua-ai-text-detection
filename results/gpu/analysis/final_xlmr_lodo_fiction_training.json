@@ -1,0 +1,74 @@
+{
+ "name": "final_xlmr_lodo_fiction",
+ "model": "FacebookAI/xlm-roberta-base",
+ "args": {
+  "model": "FacebookAI/xlm-roberta-base",
+  "name": "final_xlmr_lodo_fiction",
+  "epochs": 4,
+  "lr": 2e-05,
+  "bs": 1,
+  "accum": 16,
+  "max_len": 384,
+  "warmup": 0.1,
+  "wd": 0.01,
+  "seed": 42,
+  "train_domains": "court,news,wikipedia",
+  "test_domain": "fiction",
+  "no_save": true,
+  "train_emb": true,
+  "grad_ckpt": true,
+  "device": "cuda",
+  "precision": "fp16",
+  "infer_from": null
+ },
+ "device": "cuda",
+ "class_weights": [
+  1.5,
+  0.75
+ ],
+ "n_train": 540,
+ "trainable_params": 278045186,
+ "epochs": [
+  {
+   "epoch": 1,
+   "train_loss": 0.6956470566491286,
+   "val_loss": 0.5981029003858567,
+   "val_auroc": 0.8866666666666667,
+   "val_macro_f1@0.5": 0.7977872340425531,
+   "epoch_train_sec": 29.4,
+   "epoch_total_sec": 30.8
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.5560227384583818,
+   "val_loss": 0.43530109429525005,
+   "val_auroc": 0.8934722222222221,
+   "val_macro_f1@0.5": 0.8185483870967742,
+   "epoch_train_sec": 28.0,
+   "epoch_total_sec": 29.4
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.31700212723161614,
+   "val_loss": 0.813010311499238,
+   "val_auroc": 0.861111111111111,
+   "val_macro_f1@0.5": 0.6563011456628478,
+   "epoch_train_sec": 27.8,
+   "epoch_total_sec": 29.2
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.25311848156292127,
+   "val_loss": 0.4828976317464064,
+   "val_auroc": 0.9468055555555556,
+   "val_macro_f1@0.5": 0.8397770811563915,
+   "epoch_train_sec": 28.1,
+   "epoch_total_sec": 29.4
+  }
+ ],
+ "train_wall_sec": 122.3,
+ "best_epoch": 4,
+ "peak_cuda_allocated_bytes": 6005607424,
+ "peak_cuda_reserved_bytes": 6199181312,
+ "inference_sec": 2.7
+}
