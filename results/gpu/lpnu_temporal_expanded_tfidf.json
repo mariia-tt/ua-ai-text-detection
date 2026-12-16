@@ -1,0 +1,94 @@
+{
+  "words_per_excerpt": 170,
+  "documents_per_year": {
+    "2021": 13,
+    "2025": 13
+  },
+  "specialty_sections": {
+    "122/introduction": 13,
+    "122/background": 13
+  },
+  "interpretation": "The proportion over the threshold on excerpts of unknown authorship provenance.",
+  "raw": {
+    "threshold_from_val": 0.3471620105003983,
+    "by_year": {
+      "2021": {
+        "n": 26,
+        "n_above_threshold": 0,
+        "above_threshold": 0.0
+      },
+      "2025": {
+        "n": 26,
+        "n_above_threshold": 9,
+        "above_threshold": 0.34615384615384615
+      }
+    },
+    "by_year_and_section": {
+      "2021": {
+        "background": {
+          "n": 13,
+          "n_above_threshold": 0,
+          "above_threshold": 0.0
+        },
+        "introduction": {
+          "n": 13,
+          "n_above_threshold": 0,
+          "above_threshold": 0.0
+        }
+      },
+      "2025": {
+        "background": {
+          "n": 13,
+          "n_above_threshold": 6,
+          "above_threshold": 0.46153846153846156
+        },
+        "introduction": {
+          "n": 13,
+          "n_above_threshold": 3,
+          "above_threshold": 0.23076923076923078
+        }
+      }
+    }
+  },
+  "digit_masked": {
+    "threshold_from_val": 0.443931361452774,
+    "by_year": {
+      "2021": {
+        "n": 26,
+        "n_above_threshold": 0,
+        "above_threshold": 0.0
+      },
+      "2025": {
+        "n": 26,
+        "n_above_threshold": 9,
+        "above_threshold": 0.34615384615384615
+      }
+    },
+    "by_year_and_section": {
+      "2021": {
+        "background": {
+          "n": 13,
+          "n_above_threshold": 0,
+          "above_threshold": 0.0
+        },
+        "introduction": {
+          "n": 13,
+          "n_above_threshold": 0,
+          "above_threshold": 0.0
+        }
+      },
+      "2025": {
+        "background": {
+          "n": 13,
+          "n_above_threshold": 6,
+          "above_threshold": 0.46153846153846156
+        },
+        "introduction": {
+          "n": 13,
+          "n_above_threshold": 3,
+          "above_threshold": 0.23076923076923078
+        }
+      }
+    }
+  }
+}
