@@ -4,13 +4,14 @@
 """
 import html
 import json
+import random
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
-from scripts.app.detectors import MIN_WORDS, load, score_stylo, score_tfidf, verdict
+from scripts.app import detectors as det
 
 ROOT = Path(__file__).resolve().parent
 # Detectors shown in the comparison table: (metrics file, display name). Encoders and zero-shot
@@ -32,28 +33,47 @@ DETECTORS = [
 ]
 VERDICTS = {
     "ai": ("Схоже на текст, згенерований ШІ", "#b42318", "#fef3f2"),
-    "likely_ai": ("Ймовірно ШІ, але без високої впевненості", "#b54708", "#fffaeb"),
-    "human": ("Схоже на текст, написаний людиною", "#067647", "#ecfdf3"),
+    "likely_ai": ("Можливо ШІ, але впевненості немає", "#b54708", "#fffaeb"),
+    "human": ("Ознак ШІ не виявлено", "#067647", "#ecfdf3"),
 }
+SHORT = {"ai": "ШІ", "likely_ai": "можливо ШІ", "human": "ознак ШІ немає"}
+REJECTED = {
+    "empty": "Додайте текст для перевірки.",
+    "short": f"Текст закороткий: потрібно щонайменше {det.MIN_WORDS} слів, а краще від {det.FULL_WORDS}.",
+    "language": "Це не схоже на український текст. Детектор навчено лише на українських текстах, "
+                "тому для інших мов він не дає оцінки.",
+}
+EXAMPLES = {"human": "Людина", **det.GENERATORS}
 
 st.set_page_config(page_title="Детектор ШІ-тексту", page_icon="🔎", layout="centered")
-st.markdown("""
+st.html("""
 <style>
-.block-container {max-width: 820px; padding-top: 2.5rem;}
-.verdict {border-radius: 12px; padding: 1.1rem 1.3rem; margin: .5rem 0 1rem;}
-.verdict h3 {margin: 0 0 .25rem; font-size: 1.35rem;}
-.verdict p {margin: 0; color: #344054;}
-.hl {line-height: 1.85; white-space: pre-wrap; font-size: .97rem; padding: 1rem;
-     border: 1px solid #eaecf0; border-radius: 10px;}
+.block-container {max-width: 820px; padding-top: 5rem;}
+.verdict {border-radius: 12px; padding: 1.1rem 1.3rem; margin: .5rem 0 1rem; color: #344054;}
+.verdict h3 {margin: 0 0 .25rem; padding: 0; font-size: 1.35rem;}
+.verdict p {margin: 0;}
+.hl {line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .97rem; padding: 1rem;
+     border: 1px solid rgba(128,128,128,.3); border-radius: 10px;}
+.legend {margin-bottom: .6rem;}
 .legend span {padding: 1px 6px; border-radius: 4px; margin-right: 8px;}
 .chip {display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 6px;
        font-family: ui-monospace, monospace; font-size: .85rem; white-space: pre;}
-</style>""", unsafe_allow_html=True)
+</style>""")
 
 
-@st.cache_resource(show_spinner="Готую моделі (перший запуск, ~30 с)…")
-def detectors():
-    return load()
+@st.cache_resource(show_spinner="Готую моделі (перший запуск до хвилини)…")
+def load_models():
+    return det.load(), *det.load_mdeberta()
+
+
+@st.cache_data(show_spinner=False)
+def examples():
+    return det.load_examples()
+
+
+@st.cache_data(show_spinner="Оцінюю уривки…", max_entries=50)
+def passage_levels(text):
+    return det.passage_levels(mdeberta, text, bundle["mdeberta"]["passage_cuts"])
 
 
 def offline_metrics():
@@ -70,18 +90,13 @@ def offline_metrics():
     return pd.DataFrame(rows).sort_values("AUROC", ascending=False)
 
 
-def highlight(text, char):
-    """Colour each character by the TF-IDF evidence it carries: red = like AI, blue = like human."""
-    scale = np.quantile(np.abs(char), 0.98) or 1.0
-    out, prev, buf = [], None, ""
-    for ch, v in zip(text, char):
-        level = int(np.clip(v / scale, -1, 1) * 4)  # 9 colour buckets
-        if level != prev and buf:
-            out.append(_span(buf, prev))
-            buf = ""
-        prev, buf = level, buf + ch
-    out.append(_span(buf, prev))
-    return "".join(out)
+def highlight(text, values):
+    """Colour each character by its evidence: red = like AI, blue = like human."""
+    values = np.asarray(values)
+    scale = np.quantile(np.abs(values), 0.98) or np.abs(values).max() or 1.0
+    levels = (np.clip(values / scale, -1, 1) * 4).astype(int)  # 9 colour buckets
+    cuts = [0, *(np.flatnonzero(np.diff(levels)) + 1), len(text)]
+    return "".join(_span(text[a:b], levels[a]) for a, b in zip(cuts, cuts[1:]))
 
 
 def _span(s, level):
@@ -96,103 +111,144 @@ def chips(items, rgb):
     top = max((abs(i["weight"]) for i in items), default=1)
     return " ".join(
         f'<span class="chip" style="background: rgba({rgb},{0.12 + 0.4 * abs(i["weight"]) / top:.2f})">'
-        f'{html.escape(i["ngram"].replace(" ", "␣"))}</span>' for i in items)
+        f'{html.escape(i["ngram"].replace(" ", "␣").replace(chr(10), "⏎"))}</span>' for i in items) or "—"
+
+
+def decode(raw):
+    for enc in ("utf-8-sig", "cp1251"):  # older Ukrainian .txt files are often Windows-1251
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            pass
+    return raw.decode("utf-8", errors="replace")
 
 
 def pct(x):
     return f"{100 * x:.0f}%"
 
 
-models = detectors()
-tfidf, stylo = models["tfidf"], models["stylo"]
-
 st.title("Чи написав це ШІ?")
-st.caption("Детектор згенерованих українських текстів. Курсовий проєкт з NLP, УКУ.")
+st.caption("Детектор згенерованих українських текстів.")
 
-if "text" not in st.session_state:
-    st.session_state.text = ""
-c1, c2, _ = st.columns([1, 1, 2])
-if c1.button("Приклад: людина", width="stretch"):
-    st.session_state.text = models["examples"]["human"]
-if c2.button("Приклад: ШІ", width="stretch"):
-    st.session_state.text = models["examples"]["ai"]
+bundle, mdeberta, missing = load_models()
+main = bundle["pair"] if mdeberta else bundle["tfidf"]
+if missing:
+    st.warning(f"mDeBERTa недоступна: {missing}. Працює лише TF-IDF, він пропускає більше текстів ШІ.")
+
+st.session_state.setdefault("text", "")
+st.markdown("Випадковий текст із тестової вибірки (моделі його не бачили):")
+for col, (key, name) in zip(st.columns(len(EXAMPLES)), EXAMPLES.items()):
+    if col.button(name, width="stretch"):
+        st.session_state.text = random.choice(examples()[key])
+        st.session_state.example = (st.session_state.text, name)
+        st.session_state.done = True
 
 upload = st.file_uploader("Завантажте .txt або вставте текст нижче", type=["txt", "md"])
 if upload is not None and st.session_state.get("upload_id") != upload.file_id:
     st.session_state.upload_id = upload.file_id
-    st.session_state.text = upload.getvalue().decode("utf-8", errors="replace")
+    st.session_state.text = decode(upload.getvalue())
 text = st.text_area("Текст", key="text", height=220, label_visibility="collapsed",
-                    placeholder="Вставте сюди український текст (бажано від 100 слів)…")
+                    placeholder=f"Вставте сюди український текст (бажано від {det.FULL_WORDS} слів)…")
 
 if not st.button("Перевірити", type="primary", width="stretch") and not st.session_state.get("done"):
     st.stop()
 st.session_state.done = True
-if not text.strip():
-    st.info("Додайте текст для перевірки.")
+problem = det.check_input(text)
+if problem:
+    st.info(REJECTED[problem])
     st.stop()
 
-tf = score_tfidf(tfidf, text)
-sy = score_stylo(stylo, text)
-v_tf, v_sy = verdict(tf["p"], tfidf), verdict(sy["p"], stylo)
-title, fg, bg = VERDICTS[v_tf]
-agree = (v_tf == "human") == (v_sy == "human")
-note = ("Обидва детектори згодні." if agree else
-        "Детектори не згодні між собою, тож результат варто сприймати обережно.")
-st.markdown(f'<div class="verdict" style="background:{bg}; border-left: 6px solid {fg}">'
-            f'<h3 style="color:{fg}">{title}</h3><p>Імовірність ШІ за основним детектором: '
-            f'<b>{pct(tf["p"])}</b>. {note}</p></div>', unsafe_allow_html=True)
-if sy["n_words"] < MIN_WORDS:
-    st.warning(f"Текст короткий (слів: {sy['n_words']}). Моделі навчались на текстах від ~80 слів, "
-               "тому на коротких текстах результат ненадійний.")
+with st.spinner("Перевіряю…"):
+    tf = det.score_tfidf(bundle["tfidf"], text)
+    parts = [("TF-IDF + LogReg", bundle["tfidf"], tf["score"])]
+    score = tf["score"]
+    if mdeberta:
+        db = mdeberta.score(text)
+        parts.append(("mDeBERTa", bundle["mdeberta"], db))
+        score = det.combine(main["norm"], tf["score"], db)
+v = det.verdict(score, main)
+title, fg, bg = VERDICTS[v]
+meaning = {
+    "ai": f"Таку високу оцінку отримує лише близько {pct(det.FPR_AI)} людських текстів, "
+          "хоча серед художніх більше.",
+    "likely_ai": f"Таку оцінку або вищу отримує до {pct(det.FPR_LIKELY)} людських текстів, "
+                 "а серед художніх значно більше.",
+    "human": "Це не доводить, що текст написала людина: частину текстів ШІ детектор пропускає.",
+}[v]
+st.html(f'<div class="verdict" style="background:{bg}; border-left: 6px solid {fg}">'
+        f'<h3 style="color:{fg}">{title}</h3><p>{meaning}</p></div>')
+example = st.session_state.get("example")
+if example and example[0] == text:
+    st.caption(f"Насправді це: **{example[1]}**.")
+n_words = len(det.words_of(text))
+if n_words < det.FULL_WORDS:
+    st.warning(f"Текст короткий (слів: {n_words}). На текстах до {det.FULL_WORDS} слів детектор "
+               "частіше пропускає ШІ.")
 
-m1, m2 = st.columns(2)
-for col, name, det, p, v in ((m1, "TF-IDF + LogReg", tfidf, tf["p"], v_tf),
-                             (m2, "Стилометрія + LightGBM", stylo, sy["p"], v_sy)):
-    col.metric(name, pct(p), help=f"Поріг «ймовірно ШІ»: {pct(det['t_balanced'])}, "
-                                  f"поріг «ШІ» (1% хибних тривог): {pct(det['t_strict'])}")
-    col.progress(min(max(p, 0.0), 1.0))
-    col.caption({"ai": "ШІ", "likely_ai": "ймовірно ШІ", "human": "людина"}[v])
+shown = ([("Разом", main, score)] if mdeberta else []) + parts
+for col, (name, d, s) in zip(st.columns(len(shown)), shown):
+    value = det.scale(s, d)
+    col.metric(name, f"{int(value)} / 100", help="Від 50: можливо ШІ. Від 75: ШІ. Це не ймовірність.")
+    col.progress(value / 100)
+    col.caption(SHORT[det.verdict(s, d)])
+st.caption(("Висновок робиться за оцінкою «Разом». " if mdeberta else "") +
+           "Від 50 — можливо ШІ, від 75 — ШІ. Це місце на шкалі, а не ймовірність.")
+if mdeberta and len({det.verdict(s, d) == "human" for _, d, s in parts}) == 2:
+    st.info("Моделі розійшлися: одна бачить ознаки ШІ, інша ні. Орієнтуйтеся на оцінку «Разом», "
+            "але такий результат менш надійний.")
 
 st.subheader("Чому так")
-tab_text, tab_style = st.tabs(["Фрагменти тексту", "Стиль тексту"])
-with tab_text:
-    st.markdown('<div class="legend"><span style="background: rgba(220,38,38,.35)">схоже на ШІ</span>'
-                '<span style="background: rgba(37,99,235,.35)">схоже на людину</span></div>',
-                unsafe_allow_html=True)
-    st.markdown(f'<div class="hl">{highlight(tf["text"], tf["char"])}</div>', unsafe_allow_html=True)
-    st.markdown("**Буквосполучення, що найбільше тягнуть до ШІ** (␣ — пробіл)")
-    st.markdown(chips(tf["top_ai"], "220,38,38") or "—", unsafe_allow_html=True)
+LEGEND = ('<div class="legend"><span style="background: rgba(220,38,38,.35)">схоже на ШІ</span>'
+          '<span style="background: rgba(37,99,235,.35)">схоже на людину</span></div>')
+tabs = st.tabs((["Уривки (mDeBERTa)"] if mdeberta else []) + ["Фрагменти (TF-IDF)", "Стиль тексту"])
+if mdeberta:
+    with tabs[0]:
+        body, end = "", 0
+        for a, b, level in passage_levels(text):
+            body += html.escape(text[end:a]) + _span(text[a:b], 2 * level)
+            end = b
+        st.html(LEGEND + f'<div class="hl">{body}{html.escape(text[end:])}</div>')
+        st.caption(f"mDeBERTa оцінює кожен уривок (від {det.PASSAGE_WORDS} слів) окремо від решти тексту. "
+                   "Яскраво-червоний: таку або вищу оцінку мають лише 5% людських уривків, блідо-червоний: до 20%. "
+                   "Синій: так низько оцінено менш як 5% уривків ШІ. Без кольору: незрозуміло. "
+                   "Уривки менш надійні за весь текст, тому їхні кольори можуть не збігатися з висновком.")
+with tabs[-2]:
+    st.html(LEGEND + f'<div class="hl">{highlight(text, tf["char"])}</div>')
+    st.markdown("**Буквосполучення, що найбільше тягнуть до ШІ** (␣ — пробіл, ⏎ — новий рядок)")
+    st.html(chips(tf["top_ai"], "220,38,38"))
     st.markdown("**…і до людського тексту**")
-    st.markdown(chips(tf["top_human"], "37,99,235") or "—", unsafe_allow_html=True)
-    st.caption("Детектор зважує символьні n-грами (2–5 символів). Колір показує внесок кожного "
-               "фрагмента в рішення; окремий фрагмент сам по собі нічого не доводить.")
-with tab_style:
+    st.html(chips(tf["top_human"], "37,99,235"))
+    st.caption("TF-IDF зважує послідовності з 2–5 символів. Яскравість відносна в межах цього тексту. Окремий фрагмент сам по собі нічого не доводить.")
+with tabs[-1]:
     rows = [{"Ознака": f["label"],
              "У тексті": round(f["value"], 2),
              "Типово в людей": round(f["mean_human"], 2),
              "Типово в ШІ": round(f["mean_ai"], 2),
-             "Тягне до": "ШІ" if f["contrib"] > 0 else "людини",
-             "Вплив": round(abs(f["contrib"]), 2)} for f in sy["features"][:10]]
+             "Тягне до": "ШІ" if f["contrib"] > 0 else "людини"}
+            for f in det.style_features(bundle["stylo"], text)[:10]]
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
-    st.caption("10 ознак із найбільшим внеском у рішення стилометричної моделі (SHAP-значення "
-               "LightGBM). «Типово» — середнє на навчальній вибірці.")
+    st.caption("10 найважливіших ознак за окремою стилометричною моделлю (LightGBM, SHAP). "
+               "Це довідка: на висновок вона не впливає. «Типово» — середнє на навчальній вибірці.")
 
 with st.expander("Наскільки цьому можна довіряти"):
-    rows = [{"Детектор": name, "AUROC": d["test"]["auroc"], "macro-F1": d["test"]["macro_f1"],
-             "Знаходить ШІ (поріг «ШІ»)": d["test"]["recall_strict"],
-             "Хибні тривоги (поріг «ШІ»)": d["test"]["fpr_strict"]}
-            for name, d in (("TF-IDF + LogReg", tfidf), ("Стилометрія + LightGBM", stylo))]
-    st.markdown("**Детектори цієї сторінки** на тестовій вибірці "
-                f"({tfidf['test']['n_test']} текстів, які моделі не бачили):")
-    st.dataframe(pd.DataFrame(rows).style.format(precision=3), hide_index=True, width="stretch")
-    st.markdown("**Усі детектори проєкту** (тест, ті самі 240 текстів):")
-    st.dataframe(offline_metrics().style.format(precision=3, na_rep="—"), hide_index=True,
-                 width="stretch")
-    st.caption("* Claude Sonnet також генерував тексти, тому його оцінка як судді завищена.")
+    test, fiction = main["test"], main["domain_fpr"]["fiction"]
+    st.markdown("**Детектор цієї сторінки** на тестових текстах, яких моделі не бачили:")
+    rows = [{"Тексти": f"{name} ({test['generators'][g]['n']})", "AUROC": f"{test['generators'][g]['auroc']:.3f}",
+             "Позначено «ШІ»": pct(test["generators"][g]["recall_ai"]),
+             "«ШІ» або «можливо ШІ»": pct(test["generators"][g]["recall_likely"])}
+            for g, name in det.GENERATORS.items()]
+    rows.append({"Тексти": f"Людські ({test['n_human']}), хибні тривоги", "AUROC": "—",
+                 "Позначено «ШІ»": pct(test["fpr_ai"]), "«ШІ» або «можливо ШІ»": pct(test["fpr_likely"])})
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
     st.markdown(
-        "- Поріг «ШІ» підібрано так, щоб помилково позначати не більше ~1% людських текстів "
-        f"({tfidf['n_calib_humans']} текстів, що не входять у тест).\n"
-        "- Моделі навчені на текстах Claude у чотирьох доменах: новини, художня література, "
-        "Вікіпедія, судові рішення. На текстах інших моделей (MamayLM) якість помітно нижча.\n"
-        "- Парафраз, ручне редагування й тексти інших жанрів можуть обдурити детектор. "
-        "Результат — це підказка, а не доказ.")
+        f"- **Художня проза — слабке місце.** Із {fiction['n']} людських художніх текстів {pct(fiction['likely'])} "
+        f"отримують щонайменше «можливо ШІ», а {pct(fiction['ai'])} — «ШІ».\n"
+        f"- Пороги підібрано на {main['n_calib_humans']} людських текстах поза навчанням і тестом: "
+        f"{pct(det.FPR_AI)} хибних тривог для «ШІ» і {pct(det.FPR_LIKELY)} для «можливо ШІ».\n"
+        "- Моделі навчено на текстах Claude і MamayLM: новини, проза, Вікіпедія, судові рішення. "
+        "Qwen у навчанні не було. Для інших генераторів і жанрів якість невідома.\n"
+        "- Парафраз і ручне редагування можуть обдурити детектор. Результат — це підказка, а не доказ.")
+    st.markdown("**Усі детектори проєкту** на базовому тесті (80 людських текстів і 160 від Claude). "
+                "Навчені моделі тут бачили лише тексти Claude:")
+    st.dataframe(offline_metrics().style.format(precision=3, na_rep="—"), hide_index=True, width="stretch")
+    st.caption(r"\* Claude Sonnet також генерував тексти, тому його оцінка як судді завищена.")

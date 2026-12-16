@@ -1,14 +1,19 @@
-"""Detectors behind the web demo (app.py): TF-IDF char n-grams + LR and stylometry + LightGBM.
+"""Detectors behind the web demo (app.py).
 
-Both use the configuration selected on val in scripts/detectors (tfidf_char_lr, stylo_lgbm),
-are trained on the train split only and saved to models/app_detectors.joblib.
-Thresholds never look at test:
-  - "balanced": best val macro-F1 (same rule as results/metrics);
-  - "strict":   1% FPR on val humans + human_extra (texts the models never saw).
-Test metrics are computed once at build time and shown in the app.
+The verdict is the mean of two standardised scores: TF-IDF char n-grams + LogReg and the fine-tuned
+mDeBERTa (final_mdeberta_multi), both trained on Claude + MamayLM. mDeBERTa reads the whole text in
+384-token chunks (mean score; chosen over "first chunk only" on val). Without the mDeBERTa checkpoint
+(models/final_mdeberta_multi_best_trainable.pt, ~1.1 GB, not in git) the demo uses TF-IDF alone, with
+its own thresholds. Stylometry + LightGBM only describes the style; it does not vote.
 
-    python -m scripts.app.detectors          # build (about a minute on CPU)
+Thresholds never look at test. They are quantiles of the scores of human texts no model was trained on
+(val humans + human_extra): "ai" = 1% of them are flagged, "likely_ai" = 5%.
+
+    python -m scripts.app.detectors            # build models/app_detectors.joblib (about 30 s on CPU)
+    python -m scripts.app.detectors --rescore  # also re-score the splits with mDeBERTa (GPU, about 3 min)
 """
+import argparse
+import json
 import re
 from collections import defaultdict
 
@@ -18,144 +23,295 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, roc_auc_score
+from sklearn.metrics import roc_auc_score
 
-from scripts.detectors.common import ROOT, load_all
-from scripts.detectors.stylo_features import featurize
+from scripts.detectors.common import ROOT, _load
+from scripts.detectors.stylo_features import SENT_SPLIT, featurize, words_of
 
+VERSION = 3  # bump when the bundle layout changes: old models/app_detectors.joblib files are rebuilt
 MODEL_PATH = ROOT / "models" / "app_detectors.joblib"
+MDEBERTA = "microsoft/mdeberta-v3-base"
+CHECKPOINT = ROOT / "models" / "final_mdeberta_multi_best_trainable.pt"
+CHUNK_SCORES = ROOT / "results" / "gpu" / "app" / "mdeberta_chunks.json"
+MAX_LEN = 384  # as in training
+# Selected on val of detection_multi by scripts/evaluation/eval_tfidf_generators.py
 TFIDF_PARAMS = dict(analyzer="char", ngram_range=(2, 5), sublinear_tf=True, max_features=200_000,
                     min_df=2, lowercase=False)
+TFIDF_C = 10
 LGBM_PARAMS = dict(num_leaves=15, learning_rate=0.1, n_estimators=500, min_child_samples=5,
                    colsample_bytree=0.8, subsample=0.8, subsample_freq=1, reg_lambda=1.0,
                    random_state=0, verbose=-1)
-MIN_WORDS = 60  # shortest texts in the benchmark are ~80 words; below this scores are unreliable
+MIN_WORDS = 60  # no verdict below this
+FULL_WORDS = 130  # shortest training texts; between the two, AI texts are missed more often
+PASSAGE_WORDS = 50  # passages in the mDeBERTa explanation (val AUROC of single passages: 0.90)
+FPR_AI, FPR_LIKELY = 0.01, 0.05
+GENERATORS = {"claude": "Claude", "mamay": "MamayLM", "qwen": "Qwen"}
+DOMAINS = ("news", "fiction", "wikipedia", "court")
 
 
-def _logit(p):
-    p = np.clip(p, 1e-6, 1 - 1e-6)
-    return np.log(p / (1 - p))
+# ---------- input checks ----------
+
+def check_input(text):
+    """None if the text can be scored, else "empty" | "short" | "language"."""
+    if not text.strip():
+        return "empty"
+    low = text.lower()
+    letters = sum(c.isalpha() for c in low)
+    if not letters:
+        return "language"
+    share = lambda chars: sum(c in chars for c in low) / letters
+    cyrillic = sum("а" <= c <= "я" or c in "іїєґё" for c in low) / letters
+    # every benchmark text has >= 3.4% of іїєґ and <= 0.4% of ыэъё
+    if len(words_of(text)) >= 8 and (cyrillic < 0.5 or share("іїєґ") < 0.02 or share("ыэъё") > 0.01):
+        return "language"
+    return "short" if len(words_of(text)) < MIN_WORDS else None
 
 
-def fit_platt(raw, y):
-    """Logistic calibration of raw P(AI), fitted on val."""
-    return LogisticRegression().fit(_logit(raw).reshape(-1, 1), y)
+# ---------- data ----------
+
+def load_sets():
+    final = ROOT / "data" / "final"
+    multi = {s: _load(final / "detection_multi" / f"{s}.jsonl") for s in ("train", "val", "test")}
+    by_gen = lambda prefix: [r for r in multi["test"] if (r.get("generator") or "").lower().startswith(prefix)]
+    return {"train": multi["train"], "val": multi["val"],
+            "human_extra": _load(final / "detection" / "human_extra.jsonl"),
+            "human": [r for r in multi["test"] if r["label"] == "human"],
+            "claude": by_gen("claude"), "mamay": by_gen("mamay"),
+            "qwen": _load(ROOT / "data" / "qwen" / "generated.jsonl")}
 
 
-def calibrate(platt, raw):
-    return platt.predict_proba(_logit(np.asarray(raw, float)).reshape(-1, 1))[:, 1]
+def load_examples():
+    """Test texts for the example buttons: no model was trained on them."""
+    D = load_sets()
+    return {k: [r["text"] for r in D[k]] for k in ("human", *GENERATORS)}
 
 
-def _balanced_threshold(y, p):
-    grid = np.unique(p)
-    scores = [f1_score(y, p >= t, average="macro") for t in grid]
-    return float(grid[int(np.argmax(scores))])
+# ---------- mDeBERTa ----------
+
+class Mdeberta:
+    def __init__(self):
+        import torch
+        from scripts.detectors.finetune_classifier import load_checkpoint
+        self.torch = torch
+        self.dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.model, self.tok = load_checkpoint(MDEBERTA, CHECKPOINT, self.dev, require_all=True)
+
+    def ids(self, text):
+        return self.tok(text, add_special_tokens=False, verbose=False)["input_ids"]
+
+    def chunks(self, n_tokens):
+        """Token ranges of the 384-token chunks; the last one is aligned to the end of the text."""
+        n = MAX_LEN - 2
+        starts = [0] if n_tokens <= n else [*range(0, n_tokens - n, n), n_tokens - n]
+        return [(s, min(s + n, n_tokens)) for s in starts]
+
+    def logit(self, ids):
+        torch = self.torch
+        x = torch.tensor([[self.tok.cls_token_id, *ids, self.tok.sep_token_id]], device=self.dev)
+        with torch.no_grad():  # FP32 everywhere, so CPU and GPU give the same score
+            z = self.model(input_ids=x, attention_mask=torch.ones_like(x)).logits.float()[0]
+        return float(z[1] - z[0])
+
+    def score(self, text):
+        """Mean log-odds over the chunks."""
+        ids = self.ids(text)
+        return float(np.mean([self.logit(ids[a:b]) for a, b in self.chunks(len(ids))]))
 
 
-def _strict_threshold(human_scores, fpr=0.01):
-    return float(np.quantile(human_scores, 1 - fpr, method="higher"))
+def load_mdeberta():
+    """(model, None), or (None, reason) when the demo has to run on TF-IDF alone."""
+    if not CHECKPOINT.exists():
+        return None, f"немає файлу models/{CHECKPOINT.name}"
+    try:
+        return Mdeberta(), None
+    except Exception as e:  # no torch, no base model in the HF cache, CUDA out of memory...
+        return None, f"модель не завантажилась ({type(e).__name__}: {str(e)[:200]})"
 
 
-def _test_metrics(y, p, t_bal, t_strict):
-    ai, hum = p[y == 1], p[y == 0]
-    return {"auroc": float(roc_auc_score(y, p)),
-            "macro_f1": float(f1_score(y, p >= t_bal, average="macro")),
-            "recall_balanced": float((ai >= t_bal).mean()), "fpr_balanced": float((hum >= t_bal).mean()),
-            "recall_strict": float((ai >= t_strict).mean()), "fpr_strict": float((hum >= t_strict).mean()),
-            "n_test": int(len(y))}
+def rescore():
+    """mDeBERTa scores of every split, saved so that the bundle can be built without a GPU."""
+    model, why = load_mdeberta()
+    if model is None:
+        raise SystemExit(f"mDeBERTa: {why}")
+    D = load_sets()
+    scores = {r["id"]: model.score(r["text"]) for s in D if s != "train" for r in D[s]}
+    # cut-offs for single passages, from human texts outside training and val AI texts
+    rate = lambda rows: [model.score(r["text"][a:b]) for r in rows for a, b in passages(r["text"])]
+    human = rate([r for r in D["val"] if r["label"] == "human"] + D["human_extra"])
+    ai = rate([r for r in D["val"] if r["label"] == "ai"])
+    cuts = {"human_p95": float(np.quantile(human, 0.95)), "human_p80": float(np.quantile(human, 0.80)),
+            "ai_p5": float(np.quantile(ai, 0.05)), "ai_p1": float(np.quantile(ai, 0.01))}
+    CHUNK_SCORES.parent.mkdir(parents=True, exist_ok=True)
+    CHUNK_SCORES.write_text(json.dumps({"detector": "final_mdeberta_multi", "max_len": MAX_LEN,
+                                        "aggregate": "mean", "passage_cuts": cuts, "scores": scores}, indent=0) + "\n", encoding="utf-8")
+
+
+# ---------- build ----------
+
+def _fit_scale(score, D):
+    """Thresholds, a 0-1 display scale and test metrics for one detector. score: rows -> array."""
+    val = score(D["val"])
+    y = np.array([r["label"] == "ai" for r in D["val"]], int)
+    humans = np.concatenate([val[y == 0], score(D["human_extra"])])
+    t_ai, t_likely = (float(np.quantile(humans, 1 - f, method="higher")) for f in (FPR_AI, FPR_LIKELY))
+    platt = LogisticRegression(class_weight="balanced").fit(val.reshape(-1, 1), y)
+    det = {"platt": platt, "t_ai": t_ai, "t_likely": t_likely, "n_calib_humans": len(humans)}
+    h, extra = score(D["human"]), score(D["human_extra"])
+    dom = np.array([r["domain"] for r in D["human_extra"]])
+    det["test"] = {
+        "n_human": len(h), "fpr_ai": float((h >= t_ai).mean()), "fpr_likely": float((h >= t_likely).mean()),
+        "generators": {g: {"n": len(D[g]), "auroc": float(roc_auc_score(
+            np.r_[np.zeros(len(h)), np.ones(len(D[g]))], np.r_[h, score(D[g])])),
+            "recall_ai": float((score(D[g]) >= t_ai).mean()),
+            "recall_likely": float((score(D[g]) >= t_likely).mean())} for g in GENERATORS}}
+    # same texts as the thresholds, so this shows how the 1% / 5% split between domains, not a test result
+    det["domain_fpr"] = {d: {"n": int((dom == d).sum()), "ai": float((extra[dom == d] >= t_ai).mean()),
+                             "likely": float((extra[dom == d] >= t_likely).mean())} for d in DOMAINS}
+    return det
 
 
 def build(path=MODEL_PATH):
-    D = load_all()
-    y = {s: D[s].y.values for s in D}
-    text = {s: D[s].text.tolist() for s in D}
-    n_calib = int((y["val"] == 0).sum() + len(text["human_extra"]))
-
-    def fit_eval(raw):
-        platt = fit_platt(raw["val"], y["val"])
-        p = {s: calibrate(platt, raw[s]) for s in raw}
-        t_bal = _balanced_threshold(y["val"], p["val"])
-        t_strict = _strict_threshold(np.concatenate([p["val"][y["val"] == 0], p["human_extra"]]))
-        return {"platt": platt, "t_balanced": t_bal, "t_strict": t_strict,
-                "test": _test_metrics(y["test"], p["test"], t_bal, t_strict), "n_calib_humans": n_calib}
+    D = load_sets()
+    text = lambda rows: [r["text"] for r in rows]
+    y = np.array([r["label"] == "ai" for r in D["train"]], int)
 
     vec = TfidfVectorizer(**TFIDF_PARAMS)
-    lr = LogisticRegression(C=30, class_weight="balanced", max_iter=5000)
-    lr.fit(vec.fit_transform(text["train"]), y["train"])
-    tf_raw = {s: lr.predict_proba(vec.transform(text[s]))[:, 1] for s in ("val", "test", "human_extra")}
-    tfidf = fit_eval(tf_raw)
-    tfidf.update(vec=vec, lr=lr, ngrams={j: g for g, j in vec.vocabulary_.items()})
+    lr = LogisticRegression(C=TFIDF_C, class_weight="balanced", max_iter=5000)
+    lr.fit(vec.fit_transform(text(D["train"])), y)
+    tf = {r["id"]: s for k in D if k != "train"
+          for r, s in zip(D[k], lr.decision_function(vec.transform(text(D[k]))))}
+    tf_score = lambda rows: np.array([tf[r["id"]] for r in rows])
+    tfidf = {**_fit_scale(tf_score, D), "vec": vec, "lr": lr, "ngrams": {j: g for g, j in vec.vocabulary_.items()}}
 
-    X = {s: pd.DataFrame([featurize(t) for t in text[s]]) for s in D}
-    cols = list(X["train"].columns)
-    gbm = lgb.LGBMClassifier(**LGBM_PARAMS).fit(X["train"][cols], y["train"])
-    st_raw = {s: gbm.predict_proba(X[s][cols])[:, 1] for s in ("val", "test", "human_extra")}
-    stylo = fit_eval(st_raw)
-    tr = X["train"]
-    stylo.update(gbm=gbm, cols=cols,
-                 mean_ai=tr.loc[y["train"] == 1, cols].mean().to_dict(),
-                 mean_human=tr.loc[y["train"] == 0, cols].mean().to_dict())
+    saved = json.loads(CHUNK_SCORES.read_text(encoding="utf-8"))
+    db = saved["scores"]
+    db_score = lambda rows: np.array([db[r["id"]] for r in rows])
+    mdeberta = {**_fit_scale(db_score, D), "passage_cuts": saved["passage_cuts"]}
+    norm = [(float(f(D["val"]).mean()), float(f(D["val"]).std())) for f in (tf_score, db_score)]
+    pair = {**_fit_scale(lambda rows: combine(norm, tf_score(rows), db_score(rows)), D), "norm": norm}
 
-    examples = {lab: D["test"].loc[D["test"].label == lab].iloc[0].text for lab in ("human", "ai")}
-    bundle = {"tfidf": tfidf, "stylo": stylo, "examples": examples}
+    X = pd.DataFrame([featurize(t) for t in text(D["train"])])
+    cols = list(X.columns)
+    stylo = {"gbm": lgb.LGBMClassifier(**LGBM_PARAMS, class_weight="balanced").fit(X, y), "cols": cols,
+             "mean_ai": X[y == 1].mean().to_dict(), "mean_human": X[y == 0].mean().to_dict()}
+
+    bundle = {"version": VERSION, "tfidf": tfidf, "mdeberta": mdeberta, "pair": pair, "stylo": stylo}
     path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(bundle, path)
     return bundle
 
 
 def load(path=MODEL_PATH):
-    return joblib.load(path) if path.exists() else build(path)
+    if path.exists():
+        bundle = joblib.load(path)
+        if bundle.get("version") == VERSION:
+            return bundle
+    return build(path)
 
 
-def verdict(p, det):
-    if p >= det["t_strict"]:
-        return "ai"
-    if p >= det["t_balanced"]:
-        return "likely_ai"
-    return "human"
+# ---------- scoring ----------
+
+def combine(norm, tfidf_score, mdeberta_score):
+    """Mean of the two scores after standardising each on val."""
+    return sum((s - mu) / sd for s, (mu, sd) in zip((tfidf_score, mdeberta_score), norm)) / 2
+
+
+def verdict(score, det):
+    return "ai" if score >= det["t_ai"] else "likely_ai" if score >= det["t_likely"] else "human"
+
+
+def scale(score, det):
+    """Score on a 0-100 scale for display: every detector has "likely_ai" from 50 and "ai" from 75."""
+    p = lambda z: float(det["platt"].predict_proba([[z]])[0, 1])
+    return float(np.interp(p(score), [0, p(det["t_likely"]), p(det["t_ai"]), 1], [0, 50, 75, 100]))
+
+
+def _collapse(text):
+    """The vectorizer's whitespace normalisation, plus the original index of every kept character."""
+    chars, index, last = [], [], 0
+    for m in re.finditer(r"\s\s+", text):
+        chars.append(text[last:m.start()] + " ")
+        index += range(last, m.start() + 1)
+        last = m.end()
+    chars.append(text[last:])
+    index += range(last, len(text))
+    return "".join(chars), index
 
 
 def score_tfidf(det, text):
-    """P(AI) and per-character contribution (log-odds) of the n-grams found in the text."""
+    """Log-odds and the contribution of every character of the original text."""
     x = det["vec"].transform([text])
-    p = float(calibrate(det["platt"], [det["lr"].predict_proba(x)[0, 1]])[0])
     coef = det["lr"].coef_[0]
     vocab = det["vec"].vocabulary_
-    cols = x.indices
-    weight = {c: coef[c] * v for c, v in zip(cols, x.data)}  # contribution of each n-gram to the logit
+    weight = {c: coef[c] * v for c, v in zip(x.indices, x.data)}  # contribution of each n-gram to the logit
+    norm, index = _collapse(text)
     lo, hi = TFIDF_PARAMS["ngram_range"]
     spans = defaultdict(list)
-    norm = re.sub(r"\s\s+", " ", text)  # the vectorizer collapses whitespace runs
     for n in range(lo, hi + 1):
         for i in range(len(norm) - n + 1):
             j = vocab.get(norm[i:i + n])
-            if j is not None and j in weight:
+            if j in weight:
                 spans[j].append(i)
-    char = np.zeros(len(norm))
+    part = np.zeros(len(norm))
     for j, starts in spans.items():
         g = len(det["ngrams"][j])
         share = weight[j] / len(starts) / g  # spread the n-gram weight over its occurrences and characters
         for i in starts:
-            char[i:i + g] += share
+            part[i:i + g] += share
+    char = np.zeros(len(text))
+    char[index] = part
     ranked = sorted(weight.items(), key=lambda kv: kv[1])
-    top = lambda items: [{"ngram": det["ngrams"][j], "weight": float(w), "count": len(spans.get(j, []))}
-                         for j, w in items]
-    return {"p": p, "text": norm, "char": char,
+    top = lambda items: [{"ngram": det["ngrams"][j], "weight": float(w)} for j, w in items]
+    return {"score": float(det["lr"].decision_function(x)[0]), "char": char,
             "top_ai": top([kv for kv in ranked[::-1] if kv[1] > 0][:12]),
             "top_human": top([kv for kv in ranked if kv[1] < 0][:12])}
 
 
-def score_stylo(det, text):
-    """P(AI) and per-feature contributions (LightGBM SHAP values, log-odds)."""
+# "ч. 3 ст. 349", "м. Київ", "Т. Шевченко": a period after these does not end a sentence
+ABBREV = re.compile(r"(?:^|[\s(«])(?:[А-ЯІЇЄҐ]|ст|ч|п|пп|м|с|вул|буд|кв|обл|р|рр|ім|див|напр|т|стор|грн|тис|млн|год|хв)\.\s+$")
+
+
+def sentences(text):
+    """(start, end) of sentences; line breaks also split, so headings and dialogue lines stand alone."""
+    cuts = sorted({0, len(text), *(m.end() for m in SENT_SPLIT.finditer(text)
+                                       if not ABBREV.search(text[max(0, m.start() - 8):m.end()])),
+                   *(m.end() for m in re.finditer(r"\n+", text))})
+    return [(a, b) for a, b in zip(cuts, cuts[1:]) if text[a:b].strip()]
+
+
+def passages(text, limit=None):
+    """(start, end) of consecutive sentences grouped into passages of at least PASSAGE_WORDS words."""
+    out, start, n = [], None, 0
+    for a, b in sentences(text):
+        start = a if start is None else start
+        n += len(words_of(text[a:b]))
+        if n >= PASSAGE_WORDS:
+            out.append((start, b))
+            start, n = None, 0
+    if start is not None:  # a short tail joins the last passage
+        out[-1:] = [(out[-1][0] if out else start, len(text))]
+    return out[:limit]
+
+
+def passage_levels(model, text, cuts, limit=40):
+    """(start, end, level) for every passage scored on its own: 2 / 1 = like AI, -1 / -2 = like human, 0 = unclear."""
+    out = []
+    for a, b in passages(text, limit):
+        z = model.score(text[a:b])
+        level = (2 if z >= cuts["human_p95"] else 1 if z >= cuts["human_p80"] else
+                 -2 if z < cuts["ai_p1"] else -1 if z < cuts["ai_p5"] else 0)
+        out.append((a, b, level))
+    return out
+
+
+def style_features(det, text):
+    """Style features by their LightGBM SHAP contribution, largest first."""
     f = featurize(text)
-    row = pd.DataFrame([f])[det["cols"]]
-    p = float(calibrate(det["platt"], [det["gbm"].predict_proba(row)[0, 1]])[0])
-    contrib = det["gbm"].predict(row, pred_contrib=True)[0][:-1]
-    feats = [{"feature": c, "label": feature_label(c), "value": float(f[c]), "contrib": float(v),
+    contrib = det["gbm"].predict(pd.DataFrame([f])[det["cols"]], pred_contrib=True)[0][:-1]
+    feats = [{"label": feature_label(c), "value": float(f[c]), "contrib": float(v),
               "mean_ai": det["mean_ai"][c], "mean_human": det["mean_human"][c]}
              for c, v in zip(det["cols"], contrib) if abs(v) > 1e-9]
-    feats.sort(key=lambda d: -abs(d["contrib"]))
-    return {"p": p, "features": feats, "n_words": f["n_words"]}
+    return sorted(feats, key=lambda d: -abs(d["contrib"]))
 
 
 LABELS = {
@@ -191,9 +347,14 @@ def feature_label(c):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--rescore", action="store_true", help="re-score the splits with the mDeBERTa checkpoint")
+    if ap.parse_args().rescore:
+        rescore()
     b = build()
-    for k in ("tfidf", "stylo"):
-        d = b[k]
-        print(k, {m: round(v, 3) for m, v in d["test"].items()},
-              f"t_balanced={d['t_balanced']:.3f} t_strict={d['t_strict']:.3f}")
+    for k in ("pair", "tfidf", "mdeberta"):
+        t = b[k]["test"]
+        print(k, f"FPR {t['fpr_ai']:.3f}/{t['fpr_likely']:.3f}",
+              {g: f"{v['auroc']:.3f} {v['recall_ai']:.2f}/{v['recall_likely']:.2f}" for g, v in t["generators"].items()},
+              {d: f"{v['ai']:.2f}/{v['likely']:.2f}" for d, v in b[k]["domain_fpr"].items()})
     print(MODEL_PATH)
