@@ -13,21 +13,23 @@ import streamlit as st
 from scripts.app.detectors import MIN_WORDS, load, score_stylo, score_tfidf, verdict
 
 ROOT = Path(__file__).resolve().parent
-METRICS = ROOT / "results" / "metrics"
-DETECTOR_NAMES = {
-    "tfidf_char_lr": "TF-IDF символьні n-грами + LogReg",
-    "stylo_lgbm": "Стилометрія + LightGBM",
-    "llmjudge_sonnet": "LLM-суддя (Claude Sonnet)",
-    "llmjudge_haiku": "LLM-суддя (Claude Haiku)",
-    "xlmr_base": "XLM-RoBERTa-base (донавчена)",
-    "ukr_roberta_base": "ukr-roberta-base (донавчена)",
-    "hf_bibbbu_xlmr": "Готовий багатомовний детектор (XLM-R)",
-    "hf_chatgpt_roberta_en": "Готовий англомовний детектор (RoBERTa)",
-    "binoculars_qwen2.5-0.5b": "Binoculars (Qwen2.5-0.5B, zero-shot)",
-    "fastdetectgpt_qwen2.5-0.5b": "Fast-DetectGPT (Qwen2.5-0.5B, zero-shot)",
-    "logppl_qwen2.5-0.5b": "Log-perplexity (Qwen2.5-0.5B, zero-shot)",
-    "_sanity_length": "Базова лінія: лише довжина тексту",
-}
+# Detectors shown in the comparison table: (metrics file, display name). Encoders and zero-shot
+# methods are the final GPU runs; LODO runs and interim CPU encoders are left out.
+DETECTORS = [
+    ("metrics/tfidf_char_lr", "TF-IDF символьні n-грами + LogReg"),
+    ("metrics/stylo_lgbm", "Стилометрія + LightGBM"),
+    ("metrics/llmjudge_sonnet", "LLM-суддя (Claude Sonnet)*"),
+    ("gpu/metrics/final_mdeberta", "mDeBERTa-v3-base (донавчена)"),
+    ("gpu/metrics/final_ukr_roberta", "ukr-roberta-base (донавчена)"),
+    ("gpu/metrics/final_xlmr", "XLM-RoBERTa-base (донавчена)"),
+    ("metrics/llmjudge_haiku", "LLM-суддя (Claude Haiku)"),
+    ("metrics/hf_bibbbu_xlmr", "Готовий багатомовний детектор (XLM-R)"),
+    ("gpu/metrics/binoculars_final_qwen2.5-1.5b", "Binoculars (Qwen2.5-1.5B, zero-shot)"),
+    ("gpu/metrics/fastdetectgpt_final_qwen2.5-1.5b", "Fast-DetectGPT (Qwen2.5-1.5B, zero-shot)"),
+    ("metrics/_sanity_length", "Базова лінія: лише довжина тексту"),
+    ("metrics/hf_chatgpt_roberta_en", "Готовий англомовний детектор (chatgpt-detector-roberta)"),
+    ("gpu/metrics/final_roberta_gpt2", "Готовий англомовний детектор (roberta-base-openai-detector)"),
+]
 VERDICTS = {
     "ai": ("Схоже на текст, згенерований ШІ", "#b42318", "#fef3f2"),
     "likely_ai": ("Ймовірно ШІ, але без високої впевненості", "#b54708", "#fffaeb"),
@@ -56,15 +58,15 @@ def detectors():
 
 def offline_metrics():
     rows = []
-    for path in sorted(METRICS.glob("*.json")):
-        name = path.stem
-        if name.endswith("_instref"):
+    for rel, name in DETECTORS:
+        path = ROOT / "results" / f"{rel}.json"
+        if not path.exists():
             continue
-        test = json.loads(path.read_text(encoding="utf-8")).get("test", {})
-        if "auroc" not in test:
-            continue
-        rows.append({"Детектор": DETECTOR_NAMES.get(name, name), "AUROC": test["auroc"],
-                     "macro-F1": test.get("macro_f1"), "TPR @ 1% FPR": test.get("tpr@1fpr")})
+        report = json.loads(path.read_text(encoding="utf-8"))
+        lo, hi = report.get("ci95", {}).get("auroc", (None, None))
+        rows.append({"Детектор": name, "AUROC": report["test"]["auroc"],
+                     "95% CI": f"{lo:.3f}–{hi:.3f}" if lo is not None else "—",
+                     "macro-F1": report["test"].get("macro_f1")})
     return pd.DataFrame(rows).sort_values("AUROC", ascending=False)
 
 
@@ -186,6 +188,7 @@ with st.expander("Наскільки цьому можна довіряти"):
     st.markdown("**Усі детектори проєкту** (тест, ті самі 240 текстів):")
     st.dataframe(offline_metrics().style.format(precision=3, na_rep="—"), hide_index=True,
                  width="stretch")
+    st.caption("* Claude Sonnet також генерував тексти, тому його оцінка як судді завищена.")
     st.markdown(
         "- Поріг «ШІ» підібрано так, щоб помилково позначати не більше ~1% людських текстів "
         f"({tfidf['n_calib_humans']} текстів, що не входять у тест).\n"
