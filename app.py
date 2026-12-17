@@ -7,7 +7,6 @@ import json
 import random
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -56,8 +55,11 @@ st.html("""
      border: 1px solid rgba(128,128,128,.3); border-radius: 10px;}
 .legend {margin-bottom: .6rem;}
 .legend span {padding: 1px 6px; border-radius: 4px; margin-right: 8px;}
-.chip {display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 6px;
-       font-family: ui-monospace, monospace; font-size: .85rem; white-space: pre;}
+.why {width: 100%; border-collapse: collapse; font-size: .95rem;}
+.why th {font-weight: 400; opacity: .6; font-size: .85rem;}
+.why th, .why td {padding: 4px 6px; text-align: right; border-bottom: 1px solid rgba(128,128,128,.25);}
+.why th:first-child, .why td:first-child {text-align: left; overflow-wrap: anywhere;}
+.why span {border-radius: 3px;}
 </style>""")
 
 
@@ -90,13 +92,14 @@ def offline_metrics():
     return pd.DataFrame(rows).sort_values("AUROC", ascending=False)
 
 
-def highlight(text, values):
-    """Colour each character by its evidence: red = like AI, blue = like human."""
-    values = np.asarray(values)
-    scale = np.quantile(np.abs(values), 0.98) or np.abs(values).max() or 1.0
-    levels = (np.clip(values / scale, -1, 1) * 4).astype(int)  # 9 colour buckets
-    cuts = [0, *(np.flatnonzero(np.diff(levels)) + 1), len(text)]
-    return "".join(_span(text[a:b], levels[a]) for a, b in zip(cuts, cuts[1:]))
+def highlight(text, words, ai, human):
+    """Colour only the listed words: red = like AI, blue = like human."""
+    out, end = "", 0
+    for a, b, _ in words:
+        word = text[a:b].lower()
+        out += html.escape(text[end:a]) + _span(text[a:b], 4 if word in ai else -4 if word in human else 0)
+        end = b
+    return out + html.escape(text[end:])
 
 
 def _span(s, level):
@@ -107,11 +110,12 @@ def _span(s, level):
     return f'<span style="background: rgba({rgb},{abs(level) * 0.11:.2f})">{s}</span>'
 
 
-def chips(items, rgb):
-    top = max((abs(i["weight"]) for i in items), default=1)
-    return " ".join(
-        f'<span class="chip" style="background: rgba({rgb},{0.12 + 0.4 * abs(i["weight"]) / top:.2f})">'
-        f'{html.escape(i["ngram"].replace(" ", "␣").replace(chr(10), "⏎"))}</span>' for i in items) or "—"
+def reasons(items, level):
+    """One line per word: the word with its telling piece coloured, and how often the piece occurs in training texts."""
+    rows = "".join(
+        f"<tr><td>{html.escape(i['parts'][0])}{_span(i['parts'][1], level)}{html.escape(i['parts'][2])}</td>"
+        f"<td>{pct(i['ai'])}</td><td>{pct(i['human'])}</td></tr>" for i in items)
+    return f'<table class="why"><tr><th>слово</th><th>у ШІ</th><th>у людей</th></tr>{rows}</table>'
 
 
 def decode(raw):
@@ -192,15 +196,12 @@ for col, (name, d, s) in zip(st.columns(len(shown)), shown):
     col.progress(value / 100)
     col.caption(SHORT[det.verdict(s, d)])
 st.caption(("Висновок робиться за оцінкою «Разом». " if mdeberta else "") +
-           "Від 50 — можливо ШІ, від 75 — ШІ. Це місце на шкалі, а не ймовірність.")
-if mdeberta and len({det.verdict(s, d) == "human" for _, d, s in parts}) == 2:
-    st.info("Моделі розійшлися: одна бачить ознаки ШІ, інша ні. Орієнтуйтеся на оцінку «Разом», "
-            "але такий результат менш надійний.")
+           "Від 50: можливо ШІ, від 75: ШІ. Це місце на шкалі, а не ймовірність.")
 
 st.subheader("Чому так")
 LEGEND = ('<div class="legend"><span style="background: rgba(220,38,38,.35)">схоже на ШІ</span>'
           '<span style="background: rgba(37,99,235,.35)">схоже на людину</span></div>')
-tabs = st.tabs((["Уривки (mDeBERTa)"] if mdeberta else []) + ["Фрагменти (TF-IDF)", "Стиль тексту"])
+tabs = st.tabs((["Уривки (mDeBERTa)"] if mdeberta else []) + ["Слова (TF-IDF)", "Стиль тексту"])
 if mdeberta:
     with tabs[0]:
         body, end = "", 0
@@ -213,12 +214,15 @@ if mdeberta:
                    "Синій: так низько оцінено менш як 5% уривків ШІ. Без кольору: незрозуміло. "
                    "Уривки менш надійні за весь текст, тому їхні кольори можуть не збігатися з висновком.")
 with tabs[-2]:
-    st.html(LEGEND + f'<div class="hl">{highlight(text, tf["char"])}</div>')
-    st.markdown("**Буквосполучення, що найбільше тягнуть до ШІ** (␣ — пробіл, ⏎ — новий рядок)")
-    st.html(chips(tf["top_ai"], "220,38,38"))
-    st.markdown("**…і до людського тексту**")
-    st.html(chips(tf["top_human"], "37,99,235"))
-    st.caption("TF-IDF зважує послідовності з 2–5 символів. Яскравість відносна в межах цього тексту. Окремий фрагмент сам по собі нічого не доводить.")
+    st.markdown("Під час навчання модель запам'ятала, які шматочки слів частіше трапляються в текстах ШІ, а які в людських. "
+                "Нижче слова, що найбільше вплинули на оцінку, і **у скількох навчальних текстах є виділений шматочок**.")
+    left, right = st.columns(2)
+    left.markdown("**Тягне до ШІ**")
+    left.html(reasons(tf["ai"], 4))
+    right.markdown("**Тягне до людини**")
+    right.html(reasons(tf["human"], -4))
+    st.html(f'<div class="hl">{highlight(text, tf["words"], *({i["word"] for i in tf[k]} for k in ("ai", "human")))}</div>')
+    st.caption("Кожна різниця мала, тому окреме слово нічого не доводить. Оцінка виходить із суми сотень таких різниць.")
 with tabs[-1]:
     rows = [{"Ознака": f["label"],
              "У тексті": round(f["value"], 2),

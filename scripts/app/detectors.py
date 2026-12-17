@@ -28,7 +28,7 @@ from sklearn.metrics import roc_auc_score
 from scripts.detectors.common import ROOT, _load
 from scripts.detectors.stylo_features import SENT_SPLIT, featurize, words_of
 
-VERSION = 3  # bump when the bundle layout changes: old models/app_detectors.joblib files are rebuilt
+VERSION = 4  # bump when the bundle layout changes: old models/app_detectors.joblib files are rebuilt
 MODEL_PATH = ROOT / "models" / "app_detectors.joblib"
 MDEBERTA = "microsoft/mdeberta-v3-base"
 CHECKPOINT = ROOT / "models" / "final_mdeberta_multi_best_trainable.pt"
@@ -177,11 +177,14 @@ def build(path=MODEL_PATH):
 
     vec = TfidfVectorizer(**TFIDF_PARAMS)
     lr = LogisticRegression(C=TFIDF_C, class_weight="balanced", max_iter=5000)
-    lr.fit(vec.fit_transform(text(D["train"])), y)
+    x = vec.fit_transform(text(D["train"]))
+    lr.fit(x, y)
+    share = lambda rows: np.asarray((rows > 0).mean(axis=0)).ravel()  # share of texts that contain each n-gram
     tf = {r["id"]: s for k in D if k != "train"
           for r, s in zip(D[k], lr.decision_function(vec.transform(text(D[k]))))}
     tf_score = lambda rows: np.array([tf[r["id"]] for r in rows])
-    tfidf = {**_fit_scale(tf_score, D), "vec": vec, "lr": lr, "ngrams": {j: g for g, j in vec.vocabulary_.items()}}
+    tfidf = {**_fit_scale(tf_score, D), "vec": vec, "lr": lr,
+             "share_ai": share(x[y == 1]), "share_human": share(x[y == 0]), "ngrams": {j: g for g, j in vec.vocabulary_.items()}}
 
     saved = json.loads(CHUNK_SCORES.read_text(encoding="utf-8"))
     db = saved["scores"]
@@ -239,7 +242,7 @@ def _collapse(text):
 
 
 def score_tfidf(det, text):
-    """Log-odds and the contribution of every character of the original text."""
+    """Log-odds and the contribution of every word of the original text."""
     x = det["vec"].transform([text])
     coef = det["lr"].coef_[0]
     vocab = det["vec"].vocabulary_
@@ -260,11 +263,47 @@ def score_tfidf(det, text):
             part[i:i + g] += share
     char = np.zeros(len(text))
     char[index] = part
-    ranked = sorted(weight.items(), key=lambda kv: kv[1])
-    top = lambda items: [{"ngram": det["ngrams"][j], "weight": float(w)} for j, w in items]
-    return {"score": float(det["lr"].decision_function(x)[0]), "char": char,
-            "top_ai": top([kv for kv in ranked[::-1] if kv[1] > 0][:12]),
-            "top_human": top([kv for kv in ranked if kv[1] < 0][:12])}
+    words = word_weights(text, char)
+    return {"score": float(det["lr"].decision_function(x)[0]), "words": words,
+            "ai": word_reasons(det, text, words, weight, 1), "human": word_reasons(det, text, words, weight, -1)}
+
+
+def word_weights(text, char):
+    """(start, end, weight) of every word: its own characters plus half of the gap on each side."""
+    total = np.concatenate([[0.0], np.cumsum(char)])
+    spans = [m.span() for m in re.finditer(r"\w+(?:[-'’ʼ]\w+)*", text)]
+    out = []
+    for k, (a, b) in enumerate(spans):
+        left = total[a] - total[spans[k - 1][1] if k else 0]
+        right = total[spans[k + 1][0] if k + 1 < len(spans) else len(text)] - total[b]
+        out.append((a, b, float(total[b] - total[a] + left / (2 if k else 1)
+                                + right / (2 if k + 1 < len(spans) else 1))))
+    return out
+
+
+def word_reasons(det, text, words, weight, sign, n=6):
+    """The n different words that pull most towards AI (sign 1) or human (-1). Each comes with its strongest
+    piece of 3-5 characters and the share of AI and human training texts that contain the piece."""
+    total, places = defaultdict(float), defaultdict(list)
+    for a, b, w in words:
+        if b - a > 2:  # "у", "на" and the like tell the reader nothing
+            total[text[a:b].lower()] += sign * w
+            places[text[a:b].lower()].append((a, b))
+    out = []
+    for word in sorted(total, key=total.get, reverse=True):
+        if total[word] <= 0 or len(out) == n:
+            break
+        pieces = [(sign * weight[j], j, a, b, i) for a, b in places[word] for k in (3, 4, 5)
+                  for i in range(a, b - k + 1)
+                  if (j := det["vec"].vocabulary_.get(text[i:i + k])) in weight]
+        if not pieces:
+            continue
+        _, j, a, b, i = max(pieces)
+        ai, human = float(det["share_ai"][j]), float(det["share_human"][j])
+        if sign * (ai - human) > 0:  # rarely the weight and the plain frequency disagree: such a word explains nothing
+            end = i + len(det["ngrams"][j])
+            out.append({"word": word, "parts": (text[a:i], text[i:end], text[end:b]), "ai": ai, "human": human})
+    return out
 
 
 # "ч. 3 ст. 349", "м. Київ", "Т. Шевченко": a period after these does not end a sentence
