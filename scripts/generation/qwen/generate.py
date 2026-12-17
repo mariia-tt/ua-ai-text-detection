@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 import re
 
-from .data import LOCAL, PROMPTS, ROOT, SPLITS, benchmark_splits, digest, looks_ukrainian, read_jsonl, write_json
+from scripts.data.external import LOCAL, PROMPTS, ROOT, SPLITS, benchmark_splits, digest, looks_ukrainian, read_jsonl, write_json
 from .gen_checks import find_problems
 
 DOMAINS = ("news", "fiction", "wikipedia", "court")

@@ -9,8 +9,8 @@
 Потрібні `curl`, Poppler `pdftotext`, середовище попередніх GPU-прогонів і наявний `models/final_mdeberta_best_trainable.pt`. Запускай з кореня репозиторію після `git pull`.
 
 ```bash
-python -m scripts.final_project.thesis_temporal_prepare
-python -m scripts.final_project.thesis_temporal \
+python -m scripts.evaluation.external.thesis_temporal_prepare
+python -m scripts.evaluation.external.thesis_temporal \
   --manifest data/final_inputs/lpnu_temporal_expanded/manifest.csv \
   --encoder final_mdeberta --results results/gpu \
   --output results/final_local/lpnu_temporal_expanded_mdeberta.json

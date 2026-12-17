@@ -82,9 +82,9 @@ streamlit run app.py
 ## Швидкий старт: демо в терміналі
 
 ```bash
-python -m scripts.final_project.experiments run           # навчання TF-IDF + LogReg, близько 1 хв на CPU
-python -m scripts.final_project.experiments demo          # людський і AI-приклад з тесту
-python -m scripts.final_project.experiments demo my.txt   # власний текст у UTF-8
+python -m scripts.evaluation.external.experiments run           # навчання TF-IDF + LogReg, близько 1 хв на CPU
+python -m scripts.evaluation.external.experiments demo          # людський і AI-приклад з тесту
+python -m scripts.evaluation.external.experiments demo my.txt   # власний текст у UTF-8
 ```
 
 Демо виводить бал детектора, поріг, підібраний на validation, і прогноз класу. Метрики записуються в `results/final_local/experiments.json`.
@@ -93,14 +93,17 @@ python -m scripts.final_project.experiments demo my.txt   # власний те�
 
 ```
 scripts/
-  data/            збір людських текстів, пули, фінальний датасет, розбиття
+  data/            збір людських текстів, пули, фінальний датасет, розбиття,
+                   завантаження зовнішніх даних (external.py)
   generation/      промпти, батчі, перевірка згенерованих текстів
     mamay/         генерація MamayLM через API (окремий uv-проєкт)
-  detectors/       усі детектори та запуск важких моделей з лімітом пам'яті
+    qwen/          генерація Qwen через Ollama і перефразування
+  detectors/       усі детектори, запуск з лімітом пам'яті (CPU) і профіль для GPU (gpu.py)
   evaluation/      метрики, статистичні перевірки, крос-генераторна оцінка, таблиці
     quality/       метрики якості та схожості на людський текст
+    external/      зовнішні тести: дипломи, переклади Kaggle, MULTITuDE, оцінка людьми,
+                   детектор для демо в терміналі
   app/             детектори для веб-інтерфейсу (app.py)
-  final_project/   демо, зовнішні тести, профіль для GPU, нові генератори, оцінка людьми
 data/              датасети (див. вище)
 results/           передбачення, метрики, таблиці
 docs/              інструкції запуску, фінальні результати, план, слайди
@@ -137,7 +140,7 @@ python -m scripts.detectors.run_limited --cap-gb 5        # zero-shot, гото�
 python -m scripts.detectors.llm_judge_eval                # відповіді LLM-суддів з data/judge/
 ```
 
-На відеокарті NVIDIA замість `run_limited` використовуйте профіль `scripts.final_project.gpu`, покрокова інструкція: [docs/training.md](docs/training.md).
+На відеокарті NVIDIA замість `run_limited` використовуйте профіль `scripts.detectors.gpu`, покрокова інструкція: [docs/training.md](docs/training.md).
 
 **3. Оцінювання:**
 
@@ -223,7 +226,7 @@ Recall, зовнішні тести (Name That LLM, дипломи) й обме�
 
 - Kaggle Name That LLM: https://www.kaggle.com/competitions/name-that-llm/data (завантажується через акаунт Kaggle, у репозиторії не зберігається)
 - MULTITuDE: https://zenodo.org/records/13846588
-- Електронний архів Львівської політехніки: https://ena.lpnu.ua/ (PDF завантажує `scripts.final_project.thesis_fetch`)
+- Електронний архів Львівської політехніки: https://ena.lpnu.ua/ (PDF завантажує `scripts.evaluation.external.thesis_fetch`)
 
 ## Ліцензії даних
 

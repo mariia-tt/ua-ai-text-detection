@@ -4,7 +4,7 @@ from collections import Counter
 import math
 from pathlib import Path
 
-from .data import LOCAL, ROOT, benchmark_splits, read_csv, thesis_rows, write_json
+from scripts.data.external import LOCAL, ROOT, benchmark_splits, read_csv, thesis_rows, write_json
 from .thesis_eval import ENCODERS, score_encoder
 
 WORDS = 170

@@ -5,7 +5,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from .data import ROOT, digest, kaggle_rows, looks_ukrainian, read_jsonl, write_json, write_jsonl
+from scripts.data.external import ROOT, digest, kaggle_rows, looks_ukrainian, read_jsonl, write_json, write_jsonl
 from .thesis_eval import ENCODERS, GPU_RESULTS, score_encoder
 
 TRANSLATOR = "facebook/nllb-200-3.3B"

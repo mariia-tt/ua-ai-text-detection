@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from .data import ROOT, benchmark_splits
+from scripts.data.external import ROOT, benchmark_splits
 
 ENCODERS = {
     "xlmr": "FacebookAI/xlm-roberta-base",

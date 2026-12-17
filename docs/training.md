@@ -39,7 +39,7 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ## 2. Перевірка плану без запуску
 
 ```bash
-python -m scripts.final_project.gpu encoders --plan
+python -m scripts.detectors.gpu encoders --plan
 ```
 
 Команда друкує, що саме буде запущено, і нічого не завантажує.
@@ -50,12 +50,12 @@ python -m scripts.final_project.gpu encoders --plan
 
 | # | Команда | Що робить | Час на T4 (оцінка) |
 |---|---|---|---|
-| 1 | `python -m scripts.final_project.gpu encoders --encoder ukr_roberta --skip-extra` | ukr-roberta, 4 епохи | 5–10 хв |
-| 2 | `python -m scripts.final_project.gpu encoders --encoder xlmr --skip-extra` | XLM-R, 4 епохи | 10–20 хв |
-| 3 | `python -m scripts.final_project.gpu encoders --encoder mdeberta --skip-extra` | mDeBERTa-v3, 4 епохи | 20–35 хв |
-| 4 | `python -m scripts.final_project.gpu lodo --skip-extra` | XLM-R, 4 навчання, кожне без одного домену | 40–60 хв |
-| 5 | `python -m scripts.final_project.gpu zeroshot --skip-extra` | Binoculars і Fast-DetectGPT на Qwen2.5-1.5B | 10–15 хв |
-| 6 | `python -m scripts.final_project.gpu pretrained --skip-extra` | готовий англомовний детектор roberta-base-openai-detector | 5 хв |
+| 1 | `python -m scripts.detectors.gpu encoders --encoder ukr_roberta --skip-extra` | ukr-roberta, 4 епохи | 5–10 хв |
+| 2 | `python -m scripts.detectors.gpu encoders --encoder xlmr --skip-extra` | XLM-R, 4 епохи | 10–20 хв |
+| 3 | `python -m scripts.detectors.gpu encoders --encoder mdeberta --skip-extra` | mDeBERTa-v3, 4 епохи | 20–35 хв |
+| 4 | `python -m scripts.detectors.gpu lodo --skip-extra` | XLM-R, 4 навчання, кожне без одного домену | 40–60 хв |
+| 5 | `python -m scripts.detectors.gpu zeroshot --skip-extra` | Binoculars і Fast-DetectGPT на Qwen2.5-1.5B | 10–15 хв |
+| 6 | `python -m scripts.detectors.gpu pretrained --skip-extra` | готовий англомовний детектор roberta-base-openai-detector | 5 хв |
 
 Час для T4 орієнтовний. На RTX 4070 Laptop (8 ГБ) навчання без `--skip-extra` зайняло 2–5 хв на енкодер, mDeBERTa використовувала близько 7 ГБ. Разом на T4 виходить 2–3 години. Якщо часу мало, обов'язкові пункти 1–3.
 

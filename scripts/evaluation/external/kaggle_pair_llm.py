@@ -10,7 +10,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from .data import ROOT, digest, kaggle_rows, looks_ukrainian, read_jsonl, write_json
+from scripts.data.external import ROOT, digest, kaggle_rows, looks_ukrainian, read_jsonl, write_json
 from .kaggle_pair import report, select
 from .thesis_eval import ENCODERS, GPU_RESULTS, score_encoder
 

@@ -52,8 +52,8 @@ def main():
     external = {}  # Kaggle texts and thesis PDFs are not in git, so these checks run only if you have the files
     translations = ROOT / "data" / "kaggle_translation" / "nllb33_sent_uk_149_prompts.jsonl"
     if a.kaggle.exists() and translations.exists():
-        from scripts.final_project.data import digest, kaggle_rows
-        from scripts.final_project.kaggle_pair import select
+        from scripts.data.external import digest, kaggle_rows
+        from scripts.evaluation.external.kaggle_pair import select
         rows = select(kaggle_rows(a.kaggle), 149)
         tr = {r["id"]: r for r in load(translations)}
         if any(tr[r["id"]]["source_hash"] != digest(r["text"]) for r in rows):
@@ -61,7 +61,7 @@ def main():
         external["kaggle_en"] = rows
         external["kaggle_uk_translation"] = [tr[r["id"]] for r in rows]
     if a.theses.exists() and (a.theses.parent / "pdfs").is_dir():
-        from scripts.final_project.data import thesis_rows
+        from scripts.data.external import thesis_rows
         external["lpnu"] = thesis_rows(a.theses)
     summary = {}
     for name, split in (("tfidf", "detection"), ("tfidf_multi", "detection_multi")):

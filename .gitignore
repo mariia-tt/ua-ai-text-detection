@@ -39,3 +39,7 @@ data/kaggle_translation/*.jsonl
 
 # run logs (contain local paths)
 *.log
+
+# local presentation materials and individual reports (not for git)
+presentation/
+reports/

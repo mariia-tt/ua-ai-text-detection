@@ -13,14 +13,14 @@
 
 ## NLLB-200 3.3B
 
-- Скрипт: `python -m scripts.final_project.kaggle_pair name-that-llm/train.csv --prompts 149 --encoder <енкодер>`. Він шукає цей файл у `results/final_local/kaggle_pair/`; щоб не перекладати заново (~2 год), скопіюйте його туди.
+- Скрипт: `python -m scripts.evaluation.external.kaggle_pair name-that-llm/train.csv --prompts 149 --encoder <енкодер>`. Він шукає цей файл у `results/final_local/kaggle_pair/`; щоб не перекладати заново (~2 год), скопіюйте його туди.
 - fp16 на GPU, num_beams 4, `no_repeat_ngram_size=4`, детерміновано (повторний переклад дає той самий текст).
 - **По одному реченню**: цілі абзаци NLLB обриває (600M губив приблизно половину тексту), а шматки по 2–3 речення часто скорочує до першого речення (41 зі 180 текстів коротші за 60% оригіналу). По реченнях таких 0. Ціна: між реченнями може плутатися узгодження займенників і роду.
 - Перевірки: усі 2682 виглядають українськими, жодного упору в ліміт генерації; у 3 текстах речення довше за 256 токенів обрізане на вході (`source_truncated`). `length_ratio`: від 0.70 до 1.38, медіана 0.94.
 
 ## Qwen
 
-- Скрипт: `scripts/final_project/kaggle_pair_llm.py`. System-промпт перекладача, temperature 0, seed 0, num_ctx 4096.
+- Скрипт: `scripts/evaluation/external/kaggle_pair_llm.py`. System-промпт перекладача, temperature 0, seed 0, num_ctx 4096.
 - Лише для порівняння якості перекладу на 180 текстах; основний переклад — NLLB.
 
 Поля: `id`, `source_hash`, `text`, `looks_ukrainian`, `hit_generation_limit`, плюс у NLLB `source_truncated` і `length_ratio`, у Qwen `output_tokens`.

@@ -4,7 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from scripts.evaluation.metrics import best_threshold, core
-from .data import ROOT, benchmark_splits, multitude_rows, write_json
+from scripts.data.external import ROOT, benchmark_splits, multitude_rows, write_json
 
 MODELS = {
     "gpt2_en": ("openai-community/roberta-base-openai-detector", 0),

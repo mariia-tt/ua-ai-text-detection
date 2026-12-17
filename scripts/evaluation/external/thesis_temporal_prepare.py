@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from .data import LOCAL, ROOT, looks_ukrainian, read_csv
+from scripts.data.external import LOCAL, ROOT, looks_ukrainian, read_csv
 from .thesis_temporal import WORDS
 
 INTRO = re.compile(r"^\s*В\s*С\s*Т\s*У\s*П\s*$", re.I)

@@ -6,7 +6,7 @@ import shutil
 import tempfile
 from urllib.request import urlopen
 
-from .data import read_csv
+from scripts.data.external import read_csv
 
 
 def checksum(path):

@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-from .data import ROOT, digest, thesis_rows, write_json
+from scripts.data.external import ROOT, digest, thesis_rows, write_json
 
 GPU_RESULTS = ROOT / "results/final_local/gpu"
 ENCODERS = ("final_xlmr", "final_ukr_roberta", "final_mdeberta",
