@@ -31,3 +31,11 @@ scripts/generation/mamay/wiki_court/pool_*.jsonl
 data/final_inputs/
 results/final_local/
 /name-that-llm/
+
+# other people's theses and Kaggle competition texts: never publish
+data/lpnu_theses/pdfs/
+data/lpnu_temporal_expanded/excerpts/
+data/kaggle_translation/*.jsonl
+
+# run logs (contain local paths)
+*.log

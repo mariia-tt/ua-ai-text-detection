@@ -3,5 +3,5 @@
   "backend": "ollama",
   "tag": "qwen35_9b",
   "mode": "original",
-  "checks": "scripts/mamay/gen.py find_problems, length +-30%"
+  "checks": "scripts/generation/mamay/gen.py find_problems, length +-30%"
 }

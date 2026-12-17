@@ -49,17 +49,18 @@ def main():
     ap.add_argument("--theses", type=Path, default=ROOT / "data" / "lpnu_theses" / "manifest.csv")
     a = ap.parse_args()
     extra = load(FINAL / "detection" / "human_extra.jsonl")
-    external = {}
-    if a.kaggle.exists():
+    external = {}  # Kaggle texts and thesis PDFs are not in git, so these checks run only if you have the files
+    translations = ROOT / "data" / "kaggle_translation" / "nllb33_sent_uk_149_prompts.jsonl"
+    if a.kaggle.exists() and translations.exists():
         from scripts.final_project.data import digest, kaggle_rows
         from scripts.final_project.kaggle_pair import select
         rows = select(kaggle_rows(a.kaggle), 149)
-        tr = {r["id"]: r for r in load(ROOT / "data" / "kaggle_translation" / "nllb33_sent_uk_149_prompts.jsonl")}
+        tr = {r["id"]: r for r in load(translations)}
         if any(tr[r["id"]]["source_hash"] != digest(r["text"]) for r in rows):
             raise ValueError("Translations do not match the Kaggle CSV")
         external["kaggle_en"] = rows
         external["kaggle_uk_translation"] = [tr[r["id"]] for r in rows]
-    if a.theses.exists():
+    if a.theses.exists() and (a.theses.parent / "pdfs").is_dir():
         from scripts.final_project.data import thesis_rows
         external["lpnu"] = thesis_rows(a.theses)
     summary = {}
@@ -80,7 +81,12 @@ def main():
             flagged = int((score(rows) >= t).sum())
             summary[name][key] = {"n": len(rows), "above_threshold": flagged, "share": flagged / len(rows)}
         print(name, json.dumps(summary[name]), flush=True)
-    (OUT / "tfidf_external.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+    out = OUT / "tfidf_external.json"
+    if out.exists():  # keep saved results of the checks skipped above
+        for name, saved in json.loads(out.read_text(encoding="utf-8")).items():
+            for key in {"kaggle_en", "kaggle_uk_translation", "lpnu"} & saved.keys():
+                summary[name].setdefault(key, saved[key])
+    out.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
